@@ -578,6 +578,142 @@ def plot_rpn_expression_tree(expression: list[str], save = False, filename = "",
         plt.title(title if title else f"{' '.join(expression)}, depth = {getRPNdepth(expression)[0]}" if include_expression_in_title else f"depth = {getRPNdepth(expression)[0]}")
         plt.show()
 
+def plot_expression_dag(expression, expression_type="postfix",
+                        save=False, filename="expression_dag.svg",
+                        title="", include_expression_in_title=True):
+
+    if isinstance(expression, str):
+        expression = expression.split()
+
+    # key -> node id
+    # This is the Python equivalent of your C++ unordered_map<DagNodeKey, int>
+    intern = {}
+
+    # node id -> (token, child0, child1)
+    nodes = {}
+
+    next_id = 0
+
+    def intern_node(token, child0=-1, child1=-1):
+        nonlocal next_id
+
+        if child0 == -1:
+            kind = "leaf"
+        elif child1 == -1:
+            kind = "unary"
+        else:
+            kind = "binary"
+
+        key = (kind, token, child0, child1)
+
+        if key in intern:
+            return intern[key]
+
+        node_id = next_id
+        next_id += 1
+
+        intern[key] = node_id
+        nodes[node_id] = (token, child0, child1)
+
+        return node_id
+
+    stack = []
+
+    is_prefix = expression_type == "prefix"
+    expression_tokens = expression[::-1] if is_prefix else expression
+
+    for token in expression_tokens:
+
+        if not is_operator(token):
+            node_id = intern_node(token)
+            stack.append(node_id)
+
+        elif is_unary_operator(token):
+            if not stack:
+                raise ValueError(
+                    f"Malformed expression: unary operator with empty stack: {token}"
+                )
+
+            child = stack.pop()
+            node_id = intern_node(token, child)
+            stack.append(node_id)
+
+        else:
+            if len(stack) < 2:
+                raise ValueError(
+                    f"Malformed expression: binary operator with <2 operands: {token}"
+                )
+
+            first = stack.pop()
+            second = stack.pop()
+
+            # Same convention as pieces_to_dag():
+            #
+            # postfix:  a b op  -> left=a, right=b
+            # prefix:   op a b  -> left=a, right=b
+            left = second if expression_type == "postfix" else first
+            right = first if expression_type == "postfix" else second
+
+            node_id = intern_node(token, left, right)
+            stack.append(node_id)
+
+    if len(stack) != 1:
+        raise ValueError(
+            f"Malformed expression: expected one item on stack, got {len(stack)}"
+        )
+
+    root = stack[-1]
+
+    # -------------------------
+    # Plot the DAG
+    # -------------------------
+
+    graph = pydot.Dot(graph_type="digraph")
+
+    # Add each DAG node exactly once
+    for node_id, (token, child0, child1) in nodes.items():
+        graph.add_node(
+            pydot.Node(str(node_id), label=str(token))
+        )
+
+    # Add directed parent -> child edges
+    for node_id, (token, child0, child1) in nodes.items():
+
+        if child0 != -1:
+            graph.add_edge(
+                pydot.Edge(str(node_id), str(child0))
+            )
+
+        if child1 != -1:
+            graph.add_edge(
+                pydot.Edge(str(node_id), str(child1))
+            )
+
+    if title:
+        graph.set("label", title)
+    elif include_expression_in_title:
+        graph.set(
+            "label",
+            f"{' '.join(expression)}"
+        )
+
+    graph.set("labelloc", "t")
+
+    if save:
+        graph.write_svg(filename)
+        print(f"Image file saved as {filename}")
+    else:
+        graph.write_png("expression_dag.png")
+        plt.imshow(plt.imread("expression_dag.png"))
+        plt.axis("off")
+
+        if title:
+            plt.title(title)
+        elif include_expression_in_title:
+            plt.title(" ".join(expression))
+
+        plt.show()
+
 def test_visualize():
     save = False
     if save:
@@ -616,6 +752,7 @@ def test_visualize():
         pn_to_rpn = False
         rpn_to_pn = False
         in_to_rpn = False
+        plot_dag = True
         if pn_to_rpn:
             prefix_expr = "- + * + - - - - - * + * * * + + + * - * x0 21.98251102023205 0.1696190518730082 * - ~ + * * - * * 13.641233388900535 x0 + x0 1.8818987007940742 - ~ acos sin * x0 4 12.69386693673799 + 0.37164538626278115 arccos sqrt sqrt x0 - x0 cos + -0.3238814038415719 cos x0 5.038385142644697 * * 4 - x0 1 + * - 0.6911266210253895 x0 * -0.1926020595847093 sin * 10.671446617851876 x0 -5.81663141054113 acos sech arccos x0 - * sqrt x0 * -3.944315031368609 4 3.700045228092431 * 83.26636307516488 tanh * 4 x0 * -0.1513537486330349 sin * x0 28.55159091259145 ~ - x0 1.038496248239717 1.2461076172271626 - 1.0045833281395233 sqrt x0 * 11.265804084395839 acos sech - cos x0 0.7184073949666487 4 asin * 0.013010563142755166 cos * 69.41897804095233 x0 * cos * x0 - -61.73609141520944 * x0 4.637872135650893 0.010940773676288767 * arcsin sech - 0.4110442138054884 sqrt x0 3.2298478081246653 * -0.57975678301296 sech arcsin x0 ~ * 3.243379230051854 sech * -11.832940848891166 tanh x0 * 0.001956972023114659 sin * x0 -96.23722600552559 9.570796326794897 sech + 7.3434212372775844 * * asin - 0.7710437902358543 x0 9.769687010344823 -417.04456715206885 - 0.1593079621673323 acos - cos * x0 4.1255761011132455 5.549663731896359e-07"
             print(prefix_to_postfix(prefix_expr))
@@ -647,6 +784,22 @@ def test_visualize():
             rpn2 = infix_to_rpn(infix2).split()
             assert rpn1 == rpn2
             print(f"rpn_expr = {' '.join([i if i != 's' else 'x0' for i in rpn_expr.split()])}")
+        elif plot_dag:
+
+            expression_type_to_plot = ["prefix", "postfix"][1]
+
+            if expression_type_to_plot == "prefix":
+                expression = "+ * x0 x0 * x0 x0"
+            else:
+                expression = "x0 x0 * x0 x0 * +"
+
+            plot_expression_dag(
+                expression,
+                expression_type=expression_type_to_plot,
+                save=False,
+                include_expression_in_title=False
+            )
+
         else:
             expression_type_to_plot = ["prefix", "postfix"][1]
             completeTree = [True, False][1]
@@ -661,7 +814,7 @@ def test_visualize():
                 plot_pn_expression_tree(complete_pn_expr, save = save, include_expression_in_title = False)
 
             else:
-                complete_rpn_expr = 'b a xi_postfix xi_postfix * * + b_(thetatheta) a - 3 / xi_postfix xi_postfix * xi_postfix * * + xi_postfix xi_postfix * xi_postfix xi_postfix * * g * +'
+                complete_rpn_expr = 'x0 acos x0 acos x0 asin - 19.18878017371675 x0 sqrt * 9.134230516760342 x0 cos 2.242528079370639 ~ + 3 x0 arcsin - x0 0.9092974268256817 + - + * + + +'
                 print(f"rpn_to_infix = {rpn_to_infix(complete_rpn_expr)}")
                 
                 

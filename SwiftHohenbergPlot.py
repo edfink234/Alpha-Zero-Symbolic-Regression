@@ -231,6 +231,7 @@ theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 round_floats = lambda expr, ndigits: expr.xreplace({f: Float(round(float(f), ndigits)) for f in expr.atoms(Float)})
 f_per_idx = 10
 mu_equals_nu = False
+sh_mu_nu_rbcs = False
 mu, nu = (1, 1) if mu_equals_nu else symbols('mu nu', real = True)
 f_eqn, r, theta = symbols('f r theta')
 f = None
@@ -248,10 +249,124 @@ if mu_equals_nu:
             6.41032241779392/(1.28262426683707*r - 21890.2917193253) - ((1e-10 + (r + 0.0675028199851666*sin(theta) + 0.315589358780667)**(sqrt(r)*(r + 2.87892339678315)*(5836.48192235195 - r)/((5836.48192235195 - r)**2 + 1e10) + 0.980141037771426)/(0.013519701745416**r*(43.6481950729572*r + 8.49265186112673) + r + 0.02*sin(r) + 1.82648253593279))**(((9.23274577772655)/(r + 0.55183450665909) + sin(theta + cos(theta + 0.520501469061028) + 5.88393395176072)*(.5*(1-tanh(1.025*(r-21.2)))))*(r + sin(r - 0.01) + (1.0e-10 + cos(sin(theta)))**(r - 1.58836944951552) + 0.37384427398835 + tanh(r)/(r + 7.97719844610347))))*((.5*(1-tanh(2e3*(r-10.01))))) + sqrt(1 - cos(r)**2)*(1.0e-10*0.68688067225485**(8.47949129673737*r) + 0.854229974212735)*(sech(r + cos(r) + 8.39614384384391) + 0.999884853180843)**(1.58799646315658*(r + 0.0308839840501129)**4.01549520152667*(1.57*(tanh(.62*r))))*(0.0100048594945809**(2*r + 5.29438341416157) + 0.7011748940086 - 47.9851001514431/(21870.6640272238))*sin(theta + 18.8962439891879) + (223.780532729645)/(sech(1.24592745883222/r) + 22066.7916781747) - ((1.5707963267949)**(-18.3890761348268) + 0.285811651486423)**(r + sech(r + 0.058634538594504) + 10.0547134992516)*(r + (r**0.999950000416665 - 0.00364405505237706)**((0.367957484641359**r + r)**0.00999966667999946) + 0.0106243230277353)**(-r**2*exp(-r)/(1 + 1348.60891792031*exp(-r)) + (0.000497198311398096*r + 0.0160184860388267)**((sin(r) + 6.78974430415452)/(r - 0.00808244126136504)) + 7.58897670822754)*(-sin(theta + cos(theta - 0.0144023112886078) + 0.104063940713704) + sin(log(r + 0.390458429297535)) + ((-tanh(0.62*r)+1.01)*(pi/2))**(0.061275433230159*r + 0.00061275433230159)) - (tanh(2*r)**(27.030153904932*r**6.29794519183292) + 101.657005682759)/(r + (0.0053984397980632*r + 5.3984397980632e-5)*log(tanh(r)) - 10452.4889454854)*((.5*(1-tanh(.1*(r-100.01))))) + (0.00273233753019377**(6.1870938127573 - sin(theta + 0.0821478246163881)) + 2.79499001433555e-13 + (6.12323399573677e-17)/(2.19282503136287 - 6.28215572322383*r))*(0.999329299739067*r + 0.455361131407934)**(sin(sqrt(r + 9.07998593378172e-5)) + 11.4146131594409 + 0.00010001/(1.01005016708417 - cos(theta)))*((.5*(1-tanh(2e3*(r-10.01))))) + 0.0101001582000134*tanh(10.1589286596707*r + 11.9949097863706) + 0.861955660617334][f_per_idx] \
             if PERIODIC_IN_THETA else \
             (((0.148475282221305 * theta) - (sin(theta) * (1.0000132758892615 * sin(r)))) - 0.0922858190550785)
+elif sh_mu_nu_rbcs:
+    def clean_numerical_zero(expr, tol=1e-12):
+        """Simplify expr and remove floating-point roundoff."""
+        expr = trigsimp(cancel(together(simplify(expr))))
+        return nsimplify(expr, tolerance=tol, full=True)
+    def chop_small_floats(expr, tol=1e-12):
+        expr = trigsimp(cancel(together(simplify(expr))))
+
+        replacements = {
+            value: S.Zero
+            for value in expr.atoms(Float)
+            if abs(float(value)) < tol
+        }
+
+        return simplify(expr.xreplace(replacements))
+    #\[f=b+a\xi^2+\frac{b_{\theta\theta}-a}{3}\xi^3+\xi^4g, \xi = \dfrac{r}{R} - 1\]
+    xi = r/r_max - 1
+    a = (mu + nu)*sin(r_max)*sin(theta)*tanh(nu)
+    b = -0.0322667817092023*r_max*sin(theta) + sin(mu*nu)
+    g = (mu + nu)*sin(theta) + (nu + r)*sin(r)
+    b_theta_theta = diff(b, theta, 2)
+    f = b + a*xi*xi + ((b_theta_theta - a)/3)*xi*xi*xi + xi*xi*xi*xi*g
+    print(f)
+    #Check radial boundary conditions are satisfied
+    # Check that f was assembled correctly
+    # =====================================
+
+    # The hard-BC derivation requires a and b to be independent of r.
+    assert simplify(diff(a, r)) == 0, "a must not depend on r."
+    assert simplify(diff(b, r)) == 0, "b must not depend on r."
+
+    f_expected = (
+        b
+        + a*xi**2
+        + ((b_theta_theta - a)/3)*xi**3
+        + xi**4*g
+    )
+
+    assembly_error = simplify(expand(f - f_expected))
+    print("f assembly error =", assembly_error)
+    assert assembly_error == 0, "f was not assembled according to the ansatz."
+
+    # At r = R, xi = 0, so f should reduce to b.
+    boundary_value_error = simplify(f.subs(r, r_max) - b)
+    print("f(R) - b =", boundary_value_error)
+    assert boundary_value_error == 0, "f(R) should equal b."
+
+    # These Taylor coefficients provide additional assembly checks:
+    #
+    # f_rr(R)  = 2a/R^2
+    # f_rrr(R) = 2(b_theta_theta - a)/R^3
+
+    second_radial_trace_error_raw = simplify(
+        diff(f, r, 2).subs(r, r_max)
+        - 2*a/r_max**2
+    )
+
+    third_radial_trace_error_raw = simplify(
+        diff(f, r, 3).subs(r, r_max)
+        - 2*(b_theta_theta - a)/r_max**3
+    )
+
+    second_radial_trace_error = clean_numerical_zero(
+        second_radial_trace_error_raw
+    )
+    third_radial_trace_error = clean_numerical_zero(
+        third_radial_trace_error_raw
+    )
+
+    print(
+        "Raw f_rr(R) error =",
+        second_radial_trace_error_raw
+    )
+    print(
+        "Cleaned f_rr(R) error =",
+        second_radial_trace_error
+    )
+    print(
+        "f_rrr(R) error =",
+        third_radial_trace_error
+    )
+
+    assert second_radial_trace_error == 0
+    assert third_radial_trace_error == 0
+
+    # Check the two radial boundary conditions
+    # ========================================
+
+    # First BC:
+    #     grad(f) dot n = f_r = 0 at r = R
+    bc1_raw = simplify(diff(f, r).subs(r, r_max))
+
+    laplacian_f = (
+        diff(f, r, 2)
+        + diff(f, r)/r
+        + diff(f, theta, 2)/r**2
+    )
+
+    bc2_raw = simplify(
+        diff(laplacian_f, r).subs(r, r_max)
+    )
+
+    bc1 = chop_small_floats(bc1_raw)
+    bc2 = chop_small_floats(bc2_raw)
+
+    print("Raw f_r(R)               =", bc1_raw)
+    print("Cleaned f_r(R)           =", bc1)
+    print("Raw partial_r Delta f(R) =", bc2_raw)
+    print("Cleaned value            =", bc2)
+
+    assert bc1 == 0, "First radial BC failed."
+    assert bc2 == 0, "Second radial BC failed."
+
+    print("Both radial boundary conditions are satisfied exactly.")
 else:
     f = [\
          0.0480340324897402*r*sin(1.84080793412163*r)*sin(tanh(mu)) + (0.208036361383951 - 0.0655337432507525*tanh(mu - 0.887908976814556))*sin((r - 5.07551711479456e-5)*sin(tanh(0.542772471705644*r + 3.3615800975248e-5))*sech(tanh(tanh(tanh(mu))))) + (49.5484592544836 - 18.6908937587448*mu)*(0.195872680642965*mu*nu + 1.88578587659083*nu + 0.001408497686864) + 0.977842800665703*(0.00286990448387994*nu - 0.727733476654549)*(-0.166195579263443*nu - 0.215161826706427*sech(r) + 3.56281508996299)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57633302952875) - 0.794533617008966*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + tanh(nu) + sech(mu) + 8.47173548516884) + (-7.25540455008624*nu*(-mu - 9.61733762658069)*(mu - 2.65094348313446) - tanh(11.1022140247273*sech(nu)))*(-1.56607067660726e-6*nu*(mu - 12.99306758379) - 0.00180882131212939*sech(nu) + 0.504783188229183) + sech(nu + 2.58992970880596*sech(nu) - 2.28768232271063),
-         (0.0608264056165289*(0.000286017204986769 - 7.87887001843203e-5*r)*sech(mu + r) - 0.00989583199900291)*(-0.0713234809943564*mu - sech(0.488506687401119*r + 5.94662972180494e-5) + 0.873783211227281)*sin(mu**2*(nu + 1.36318890854092) + 1.63376522812122*nu**3*(nu + cos(mu)) - 1.68953623733699*r*cos(theta) + sin(nu + 0.582125718014901) + cos(sin(nu + 0.356739112801467))) + 0.072380626503795*(cos(r) - 2.92114738773296)*cos(cos(r))*sech(r) - (0.176462819694069*cos(tanh(mu)) - 0.0969474874935066)*sin(0.41146030873005*mu + 0.41146030873005*nu - 2.58279937072368) - 0.000810786684672297*sin(mu) - 0.00155205993597157*sin(mu*sech(nu)) + 0.0646241001665638*sin(sin(sech(0.48735191972161*r))) + cos(sech(tanh(tanh(nu**2))*sech(0.601771969630684*mu))) - tanh(1.05788983311871*tanh(mu)) + tanh(tanh(mu + 0.0407637854459385)) + 0.14917430189664*sech(cos(r)) + sech(tanh(sech(sin(0.999968869563125*r)))) - 1.45220770511736
+         (10.965673894636 - 4.14867065644361*mu)*(0.918999397523514*mu*nu + 33.7930052104063*nu) + (-0.000510707697731164*mu*(-mu + 2*nu)*sin(nu) + 0.496382635254078)*(-0.0422532752823783*nu - 0.0381671392696203*sech(r) + 0.527912220580698)*(0.0102056736886403*tanh(nu)**2 + sech(r*cos(theta)) - 0.412379396319521)*sin(1.76101082213417*mu + 1.45938902692707*nu**2*(mu + 2*nu + 0.855876454973818) - 1.26755010643211*r*sin(theta) + cos(1.54171344513471*nu + cos(nu))) + (4.50318265297067e-5*nu - 0.0054207221038174*sech(nu) + 4.13967240175231)*(-0.920942234948725*nu*(-mu - 36.7605871235031)*(mu - 2.63550507642579) - 0.278026689258242*nu - 0.0185794857002645) - sin(1.47060370964485*r - 7.73422639443145)*tanh(r + 1.55919218167415) + sech(0.157988218314432*nu*sech(r) + 0.0193508589445812*r + cos(0.227976244133393*nu) + cos(1.45849108199662*r) + 2.85530348752089)
      ][1]
 '''
 best result for mu_equals_nu == False, threshold = 1
@@ -289,36 +404,36 @@ best result for mu_equals_nu == False, threshold = 1
         Average mse = 39.232608013711435
 
     0.01 <= r <= 100, N = 5^2 = 25:
-        f = \left(11.39429 - 4.1605 \cdot \mu\right) \cdot \left(0.47987 \cdot \mu \cdot \nu + 17.68652 \cdot \nu\right) + \left(- 0.00051 \cdot \mu \cdot \left(- \mu + 2 \cdot \nu\right) \cdot \sin{\left(\nu \right)} + 0.49638\right) \cdot \left(- 0.04225 \cdot \nu - 0.05357 \cdot \operatorname{sech}{\left(r \right)} + 0.52791\right) \cdot \left(0.01021 \cdot \tanh^{2}{\left(\nu \right)} + \operatorname{sech}{\left(r \cdot \cos{\left(\theta \right)} \right)} - 0.41238\right) \cdot \sin{\left(1.76101 \cdot \mu + 1.45939 \cdot \nu^{2} \cdot \left(\mu + 2 \cdot \nu + 0.85588\right) - 1.26755 \cdot r \cdot \sin{\left(\theta \right)} + \cos{\left(1.54171 \cdot \nu + \cos{\left(\nu \right)} \right)} \right)} + \left(5.0 \cdot 10^{-5} \cdot \nu - 0.00578 \cdot \operatorname{sech}{\left(\nu \right)} + 2.18373\right) \cdot \left(- 0.91415 \cdot \nu \cdot \left(- \mu - 36.84805\right) \cdot \left(\mu - 2.73594\right) - 0.10043 \cdot \nu - 0.17502 \cdot \operatorname{sech}{\left(r \right)}\right) - \sin{\left(1.4701 \cdot r - 7.6604 \right)} \cdot \tanh{\left(r + 0.66634 \right)} + \operatorname{sech}{\left(1.10266 \cdot r - 0.22382 \cdot \cos{\left(r \right)} + \cos{\left(1.35991 \cdot r \right)} + \tanh{\left(\cos{\left(\cos{\left(r \right)} \right)} \right)} - 0.70705 \right)}
-        f = (11.3942899858979 - 4.16050336595408*mu)*(0.479865084642522*mu*nu + 17.6865222922481*nu) + (-0.000510707697731164*mu*(-mu + 2*nu)*sin(nu) + 0.496382635254078)*(-0.0422532752823783*nu - 0.0535732520154315*sech(r) + 0.527912220580698)*(0.0102056736886403*tanh(nu)**2 + sech(r*cos(theta)) - 0.412379396319521)*sin(1.76101481450762*mu + 1.45938902692707*nu**2*(mu + 2*nu + 0.855876454973818) - 1.26755010643211*r*sin(theta) + cos(1.54171344513471*nu + cos(nu))) + (4.79880311357039e-5*nu - 0.00577955367151511*sech(nu) + 2.18372992764819)*(-0.914145005932163*nu*(-mu - 36.8480497641392)*(mu - 2.73593974382322) - 0.100432859193498*nu - 0.175015967780868*sech(r)) - sin(1.47009691205535*r - 7.66039749813963)*tanh(r + 0.666341201968771) + sech(1.10265724319897*r - 0.223815302451112*cos(r) + cos(1.35991010494729*r) + tanh(cos(cos(r))) - 0.707047823660089)
-        SH DAG nodes = 853
-        f DAG nodes = 100
-        mse = 2.7092772718053437; Added mu=0.01, nu=0.01
-        mse = 1.3233994969701748; Added mu=0.01, nu=2.51
-        mse = 7.3068623228569045; Added mu=0.01, nu=5
-        mse = 18.506889727040324; Added mu=0.01, nu=7.5
-        mse = 34.405205674083135; Added mu=0.01, nu=10
-        mse = 0.38154525228236225; Added mu=2.51, nu=0.01
-        mse = 2.6809222248218276; Added mu=2.51, nu=2.51
-        mse = 9.558407173649739; Added mu=2.51, nu=5
-        mse = 20.92594936832053; Added mu=2.51, nu=7.5
-        mse = 36.93473098594713; Added mu=2.51, nu=10
-        mse = 4.369045250758732; Added mu=5, nu=0.01
-        mse = 2.8305554652704488; Added mu=5, nu=2.51
-        mse = 9.21052904481674; Added mu=5, nu=5
-        mse = 20.426186202373714; Added mu=5, nu=7.5
-        mse = 36.27079039515987; Added mu=5, nu=10
-        mse = 14.559162225814575; Added mu=7.5, nu=0.01
-        mse = 3.5933800215544625; Added mu=7.5, nu=2.51
-        mse = 7.196276934105526; Added mu=7.5, nu=5
-        mse = 17.569605696846683; Added mu=7.5, nu=7.5
-        mse = 33.35428798685842; Added mu=7.5, nu=10
-        mse = 30.978962090582908; Added mu=10, nu=0.01
-        mse = 12.415893253213115; Added mu=10, nu=2.51
-        ^[[Amse = 6.318559094074951; Added mu=10, nu=5
-        mse = 14.044218434348181; Added mu=10, nu=7.5
-        mse = 30.525889530985836; Added mu=10, nu=10
-        Average mse = 15.135861244981665
+        f = \left(10.96567 - 4.14867 \cdot \mu\right) \cdot \left(0.919 \cdot \mu \cdot \nu + 33.79301 \cdot \nu\right) + \left(- 0.00051 \cdot \mu \cdot \left(- \mu + 2 \cdot \nu\right) \cdot \sin{\left(\nu \right)} + 0.49638\right) \cdot \left(- 0.04225 \cdot \nu - 0.03817 \cdot \operatorname{sech}{\left(r \right)} + 0.52791\right) \cdot \left(0.01021 \cdot \tanh^{2}{\left(\nu \right)} + \operatorname{sech}{\left(r \cdot \cos{\left(\theta \right)} \right)} - 0.41238\right) \cdot \sin{\left(1.76101 \cdot \mu + 1.45939 \cdot \nu^{2} \cdot \left(\mu + 2 \cdot \nu + 0.85588\right) - 1.26755 \cdot r \cdot \sin{\left(\theta \right)} + \cos{\left(1.54171 \cdot \nu + \cos{\left(\nu \right)} \right)} \right)} + \left(5.0 \cdot 10^{-5} \cdot \nu - 0.00542 \cdot \operatorname{sech}{\left(\nu \right)} + 4.13967\right) \cdot \left(- 0.92094 \cdot \nu \cdot \left(- \mu - 36.76059\right) \cdot \left(\mu - 2.63551\right) - 0.27803 \cdot \nu - 0.01858\right) - \sin{\left(1.4706 \cdot r - 7.73423 \right)} \cdot \tanh{\left(r + 1.55919 \right)} + \operatorname{sech}{\left(0.15799 \cdot \nu \cdot \operatorname{sech}{\left(r \right)} + 0.01935 \cdot r + \cos{\left(0.22798 \cdot \nu \right)} + \cos{\left(1.45849 \cdot r \right)} + 2.8553 \right)}
+        f = (10.965673894636 - 4.14867065644361*mu)*(0.918999397523514*mu*nu + 33.7930052104063*nu) + (-0.000510707697731164*mu*(-mu + 2*nu)*sin(nu) + 0.496382635254078)*(-0.0422532752823783*nu - 0.0381671392696203*sech(r) + 0.527912220580698)*(0.0102056736886403*tanh(nu)**2 + sech(r*cos(theta)) - 0.412379396319521)*sin(1.76101082213417*mu + 1.45938902692707*nu**2*(mu + 2*nu + 0.855876454973818) - 1.26755010643211*r*sin(theta) + cos(1.54171344513471*nu + cos(nu))) + (4.50318265297067e-5*nu - 0.0054207221038174*sech(nu) + 4.13967240175231)*(-0.920942234948725*nu*(-mu - 36.7605871235031)*(mu - 2.63550507642579) - 0.278026689258242*nu - 0.0185794857002645) - sin(1.47060370964485*r - 7.73422639443145)*tanh(r + 1.55919218167415) + sech(0.157988218314432*nu*sech(r) + 0.0193508589445812*r + cos(0.227976244133393*nu) + cos(1.45849108199662*r) + 2.85530348752089)
+        SH DAG nodes = 746
+        f DAG nodes = 99
+        mse = 3.2507654054496453; Added mu=0.01, nu=0.01
+        mse = 3.2318235929431007; Added mu=0.01, nu=2.51
+        mse = 7.750833789058275; Added mu=0.01, nu=5
+        mse = 16.38240266369373; Added mu=0.01, nu=7.5
+        mse = 32.261797810751304; Added mu=0.01, nu=10
+        mse = 1.1136460614759138; Added mu=2.51, nu=0.01
+        mse = 3.8456226960271382; Added mu=2.51, nu=2.51
+        mse = 9.433065678672195; Added mu=2.51, nu=5
+        mse = 18.327182678174502; Added mu=2.51, nu=7.5
+        mse = 33.845938681055245; Added mu=2.51, nu=10
+        mse = 5.0751727978989045; Added mu=5, nu=0.01
+        mse = 3.8024270307736754; Added mu=5, nu=2.51
+        mse = 8.919779406303869; Added mu=5, nu=5
+        mse = 17.57746312485777; Added mu=5, nu=7.5
+        mse = 33.32139873449317; Added mu=5, nu=10
+        mse = 15.148258267277798; Added mu=7.5, nu=0.01
+        mse = 4.96101478777779; Added mu=7.5, nu=2.51
+        mse = 7.074783752421807; Added mu=7.5, nu=5
+        mse = 14.825429372705582; Added mu=7.5, nu=7.5
+        mse = 31.541213365047167; Added mu=7.5, nu=10
+        mse = 31.414930324962068; Added mu=10, nu=0.01
+        mse = 14.327912841929312; Added mu=10, nu=2.51
+        mse = 6.643157540114051; Added mu=10, nu=5
+        mse = 11.673906897492207; Added mu=10, nu=7.5
+        mse = 30.33918740285748; Added mu=10, nu=10
+        Average mse = 14.643564588168546
                 
 best result for mu_equals_nu == False, threshold = 0.1
 ======================================================
@@ -385,6 +500,71 @@ best result for mu_equals_nu == False, threshold = 0.1
         mse = 0.028602178931124614; Added mu=10, nu=7.5
         mse = 0.02880614238227841; Added mu=10, nu=10
         Average mse = 0.0847858941042251
+
+best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
+==========================================================================
+    0.01 <= r <= 10, N = 5^2 = 25:
+        f = \mu + \nu + r^{2} \cdot \left(\mu + \nu\right) \cdot \left(\frac{r}{10} - 1\right)^{4} \cdot \sin{\left(r \right)} \cdot \cos{\left(\theta \right)} - \frac{\left(\mu + \nu\right) \cdot \left(\frac{r}{10} - 1\right)^{3} \cdot \operatorname{sech}{\left(10 \right)}}{3} + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(\left(\mu + \nu\right) \cdot \operatorname{sech}{\left(10 \right)} - 1.0 \cdot \cos{\left(\theta \right)}\right) + \cos{\left(\theta \right)} - 11.5139
+        f = mu + nu + r**2*(mu + nu)*(r/10 - 1)**4*sin(r)*cos(theta) + (r/10 - 1)**3*(-(mu + nu)*sech(10)/3 + 9.27358256630484e-7*cos(theta)) + (r/10 - 1)**2*((mu + nu)*sech(10) - 1.00000278207477*cos(theta)) + cos(theta) - 11.5138993766482
+        SH DAG nodes = 260
+        f DAG nodes = 34
+        mse = 2415512.6061915997; Added mu=0.01, nu=0.01
+        mse = 1234982.2353512489; Added mu=0.01, nu=2.51
+        mse = 1127122.3036743943; Added mu=0.01, nu=5
+        mse = 1619297.1403985205; Added mu=0.01, nu=7.5
+        mse = 2705052.5492282407; Added mu=0.01, nu=10
+        mse = 761027.6117031189; Added mu=2.51, nu=0.01
+        mse = 781070.1965521318; Added mu=2.51, nu=2.51
+        mse = 1229721.2823013498; Added mu=2.51, nu=5
+        mse = 2196731.8577031973; Added mu=2.51, nu=7.5
+        mse = 4346199.18654299; Added mu=2.51, nu=10
+        mse = 501789.2679724708; Added mu=5, nu=0.01
+        mse = 897071.7333700287; Added mu=5, nu=2.51
+        mse = 1767439.4959990305; Added mu=5, nu=5
+        mse = 4015156.994634629; Added mu=5, nu=7.5
+        mse = 10623430.549503457; Added mu=5, nu=10
+        mse = 621348.4936044671; Added mu=7.5, nu=0.01
+        mse = 1417175.464115909; Added mu=7.5, nu=2.51
+        mse = 3853609.1425855826; Added mu=7.5, nu=5
+        mse = 11608895.03429967; Added mu=7.5, nu=7.5
+        mse = 33347246.938267488; Added mu=7.5, nu=10
+        mse = 1145939.7620536974; Added mu=10, nu=0.01
+        mse = 3861555.6303961864; Added mu=10, nu=2.51
+        mse = 13003796.205621362; Added mu=10, nu=5
+        mse = 38703696.501995906; Added mu=10, nu=7.5
+        mse = 100381717.04563403; Added mu=10, nu=10
+        Average mse = 9766663.409188027
+    0.01 <= r <= 100, N = 5^2 = 25:
+        f = \left(\mu + \nu\right) \cdot \left(\frac{r}{100} - 1\right)^{2} \cdot \sin{\left(100 \right)} \cdot \sin{\left(\theta \right)} \cdot \tanh{\left(\nu \right)} + \left(\frac{r}{100} - 1\right)^{4} \cdot \left(\left(\mu + \nu\right) \cdot \sin{\left(\theta \right)} + \left(\nu + r\right) \cdot \sin{\left(r \right)}\right) + \left(\frac{r}{100} - 1\right)^{3} \cdot \left(- \frac{\left(\mu + \nu\right) \cdot \sin{\left(100 \right)} \cdot \sin{\left(\theta \right)} \cdot \tanh{\left(\nu \right)}}{3} + 1.07556 \cdot \sin{\left(\theta \right)}\right) - 3.22668 \cdot \sin{\left(\theta \right)} + \sin{\left(\mu \cdot \nu \right)}
+        f = (mu + nu)*(r/100 - 1)**2*sin(100)*sin(theta)*tanh(nu) + (r/100 - 1)**4*((mu + nu)*sin(theta) + (nu + r)*sin(r)) + (r/100 - 1)**3*(-(mu + nu)*sin(100)*sin(theta)*tanh(nu)/3 + 1.07555939030674*sin(theta)) - 3.22667817092023*sin(theta) + sin(mu*nu)
+        SH DAG nodes = 212
+        f DAG nodes = 37
+        mse = 825352144939460.1; Added mu=0.01, nu=0.01
+        mse = 539430300790658.44; Added mu=0.01, nu=2.51
+        mse = 321549113280280.1; Added mu=0.01, nu=5
+        mse = 156065578993453.38; Added mu=0.01, nu=7.5
+        mse = 49769276967065.625; Added mu=0.01, nu=10
+        mse = 146100502354932.28; Added mu=2.51, nu=0.01
+        mse = 310949335052922.8; Added mu=2.51, nu=2.51
+        mse = 155958455678725.62; Added mu=2.51, nu=5
+        mse = 49725173175116.516; Added mu=2.51, nu=7.5
+        mse = 2675704155777.0347; Added mu=2.51, nu=10
+        mse = 20743797255837.52; Added mu=5, nu=0.01
+        mse = 145007640842335.94; Added mu=5, nu=2.51
+        mse = 49636891481819.664; Added mu=5, nu=5
+        mse = 2631877038203.445; Added mu=5, nu=7.5
+        mse = 14829095049679.486; Added mu=5, nu=10
+        mse = 449282103561220.44; Added mu=7.5, nu=0.01
+        mse = 41605228070235.445; Added mu=7.5, nu=2.51
+        mse = 2584427110232.977; Added mu=7.5, nu=5
+        mse = 14785693462598.48; Added mu=7.5, nu=7.5
+        mse = 86229448398624.25; Added mu=7.5, nu=10
+        mse = 1431715290849416.2; Added mu=10, nu=0.01
+        mse = 742104040450.0352; Added mu=10, nu=2.51
+        mse = 14801066588224.201; Added mu=10, nu=5
+        mse = 86186622879195.3; Added mu=10, nu=7.5
+        mse = 216876760657870.7; Added mu=10, nu=10
+        Average mse = 205409345306973.4
 '''
 formula_label = latex(f_float_rounded:=round_floats(f, 5), mul_symbol='dot')
 def sh_residual(g):
