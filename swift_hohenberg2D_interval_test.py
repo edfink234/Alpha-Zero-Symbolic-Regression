@@ -1,6 +1,8 @@
 from interval import interval
-from interval.imath import *
+#from interval.imath import *
+import interval.imath as IMATH
 from sympy import symbols
+from sympy import *
 import sympy as sp
 from numpy import linspace
 from itertools import product
@@ -58,22 +60,22 @@ class IntervalBackend:
         return Interval.pow(a, b)
 
     def sin(self, x):
-        return sin(x)
+        return IMATH.sin(x)
 
     def cos(self, x):
-        return cos(x)
+        return IMATH.cos(x)
 
     def exp(self, x):
-        return exp(x)
+        return IMATH.exp(x)
 
     def log(self, x):
-        return log(x)
+        return IMATH.log(x)
 
     def sqrt(self, x):
-        return sqrt(x)
+        return IMATH.sqrt(x)
 
     def tanh(self, x):
-        return tanh(x)
+        return IMATH.tanh(x)
 
     def abs(self, x):
         return abs(x)
@@ -135,7 +137,7 @@ class IntervalDagEvaluator:
         elif expr.is_Float:
             node_id = self._intern("const", float(expr), ())
 
-        elif expr.is_Number:
+        elif expr.is_Number or expr.is_NumberSymbol:
             node_id = self._intern("const", float(expr.evalf()), ())
 
         else:
@@ -268,10 +270,10 @@ def square_interval(x):
 # problem setup
 # -------------------------
 
-N = 1000
+N = 100
 PERIODIC_IN_THETA = True
 
-r_float_vals = linspace(0.01, 100000, N).tolist()
+r_float_vals = linspace(0.01, 10, N).tolist()
 theta_float_vals = linspace(0, 2 * math.pi, N).tolist()
 
 eps = 1e-14
@@ -280,7 +282,7 @@ theta_vals = [interval[v - eps, v + eps] for v in theta_float_vals]
 
 SH = symbols('\\text{SwiftHohenberg} r theta mu nu')
 r, theta = symbols('r theta')
-mu, nu = 1, 1
+mu, nu = .1, .1
 
 # -----------------------------------------------------------
 # PUT YOUR SYMPY EXPRESSION HERE
@@ -294,7 +296,7 @@ r_val, theta_val = r, theta
 expr = (
     -(sp.sin(r) - sp.cos(r)/r + 3.0*sp.sin(r)/r**2 + 6.0*sp.cos(r)/r**3 - 6.0*sp.sin(r)/r**4)*sp.sin(theta) - sp.sin(r)**3*sp.sin(theta)**3 + sp.sin(r)**2*sp.sin(theta)**2 + 2.0*sp.sin(r)*sp.sin(theta) - (-sp.sin(theta)*sp.cos(r) - sp.sin(r)*sp.sin(theta)/r - 2.0*sp.sin(theta)*sp.cos(r)/r**2 + 2.0*sp.sin(r)*sp.sin(theta)/r**3)/r - 2.0*sp.sin(theta)*sp.cos(r)/r - (sp.sin(r) - sp.cos(r)/r + sp.sin(r)/r**2)*sp.sin(theta)/r**2 + 2.0*sp.sin(r)*sp.sin(theta)/r**2,
     eval(open("sh_str.txt").read())
-)[0]
+)[1]
 
 print(f"expr instantiated")
 

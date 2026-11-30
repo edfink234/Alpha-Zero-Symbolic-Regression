@@ -591,7 +591,7 @@ def plot_expression_dag(expression, expression_type="postfix",
 
     # node id -> (token, child0, child1)
     nodes = {}
-
+    node_counts = {}
     next_id = 0
 
     def intern_node(token, child0=-1, child1=-1):
@@ -607,13 +607,16 @@ def plot_expression_dag(expression, expression_type="postfix",
         key = (kind, token, child0, child1)
 
         if key in intern:
-            return intern[key]
+            node_id = intern[key]
+            node_counts[node_id] += 1
+            return node_id
 
         node_id = next_id
         next_id += 1
 
         intern[key] = node_id
         nodes[node_id] = (token, child0, child1)
+        node_counts[node_id] = 1
 
         return node_id
 
@@ -663,6 +666,25 @@ def plot_expression_dag(expression, expression_type="postfix",
         )
 
     root = stack[-1]
+    print(f"expression = {expression}")
+    print("\nUnique DAG nodes:")
+    print("-----------------")
+
+    for node_id, (token, child0, child1) in nodes.items():
+
+        if child0 == -1:
+            description = token
+
+        elif child1 == -1:
+            description = f"{token} -> ({child0})"
+
+        else:
+            description = f"{token} -> ({child0}, {child1})"
+
+        print(f"{node_id}: {description:<20} count = {node_counts[node_id]}")
+
+    print(f"\nNumber of unique DAG nodes: {len(nodes)}")
+    print(f"Number of expression-tree nodes: {sum(node_counts.values())}")
 
     # -------------------------
     # Plot the DAG
@@ -761,7 +783,7 @@ def test_visualize():
             print(postfix_to_prefix(postfix_expr))
             assert(prefix_to_postfix(postfix_to_prefix(postfix_expr)) == postfix_expr)
         elif in_to_rpn:
-            infix_expr = '-0.285806921654494**(r + 10.0139164646307)*(r + (r**0.999993025405072 - 5.00008333556817e-5)**(r**0.01))**(0.0166848951652189**(6.23978883640503/(r + 2)) + 0.000631778468553939*r + 7.59291602260893)*(-sin(theta + cos(theta) + 1/r) + sin(log(r))) + 0.606923362578475*sqrt(1 - cos(r)**2)*(sech(r + 10) + 0.999884875453817)**((r + 0.02)**4.03*(1.58*(tanh(.59*r)))/(sin(sech(r)) + 0.693147180559945))*sin(theta + 6.28319) + 0.886342906953379'.replace("**","^")
+            infix_expr = '-(sin(r) - cos(r)/r + 3*sin(r)/r**2 + 6*cos(r)/r**3 - 6*sin(r)/r**4)*sin(theta) - sin(r)**3*sin(theta)**3 + sin(r)**2*sin(theta)**2 + 2*sin(r)*sin(theta) - (-sin(theta)*cos(r) - sin(r)*sin(theta)/r - 2*sin(theta)*cos(r)/r**2 + 2*sin(r)*sin(theta)/r**3)/r - 2*sin(theta)*cos(r)/r - (sin(r) - cos(r)/r + sin(r)/r**2)*sin(theta)/r**2 + 2*sin(r)*sin(theta)/r**2'.replace("**","^")
                 
             infix_expr_subbed = rpn_to_infix(rpn_expr:=infix_to_rpn(infix_expr))
             
@@ -773,7 +795,7 @@ def test_visualize():
             assert rpn1 == rpn2
             print(f"rpn_expr = {rpn_expr}")
             
-            infix_expr = '(0.00020548479822318*x2 + 0.000200035068686689*sin(x2) - 1.00527025799571)*(0.00878305392441234*x2 - 0.16515607557645*x3 - 0.0001364999937805*sin(x2) + 3.66041580580201)*sin(x0)*sin(-x1 + 5.30180272622592*x3 + sin(10.6889021534558*x2) + 59.8648299501354)'.replace("**","^")
+            infix_expr = '-sin(r)*sin(theta) + sin(theta)*cos(r)/r - sin(r)*sin(theta)/r**2'.replace("**","^")
             
             infix_expr_subbed = rpn_to_infix(rpn_expr:=infix_to_rpn(infix_expr))
 
@@ -791,7 +813,7 @@ def test_visualize():
             if expression_type_to_plot == "prefix":
                 expression = "+ * x0 x0 * x0 x0"
             else:
-                expression = "x0 x0 * x0 x0 * +"
+                expression = "r sin theta sin * r sin theta sin * * r cos r cos + + sin"
 
             plot_expression_dag(
                 expression,
@@ -814,7 +836,7 @@ def test_visualize():
                 plot_pn_expression_tree(complete_pn_expr, save = save, include_expression_in_title = False)
 
             else:
-                complete_rpn_expr = 'x0 acos x0 acos x0 asin - 19.18878017371675 x0 sqrt * 9.134230516760342 x0 cos 2.242528079370639 ~ + 3 x0 arcsin - x0 0.9092974268256817 + - + * + + +'
+                complete_rpn_expr = 'r sin ~ theta sin * theta sin r cos * r / + r sin theta sin * r 2 ^ / -'
                 print(f"rpn_to_infix = {rpn_to_infix(complete_rpn_expr)}")
                 
                 

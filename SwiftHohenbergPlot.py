@@ -217,6 +217,7 @@ np.sech = lambda x: 1.0/np.cosh(x)
 
 PERIODIC_IN_THETA = True
 PRINT_LATEX_ONLY = False
+PRINT_SH_ONLY = True
 SAVE_HIGH_RESIDUAL_POINTS = False
 N_HIGH_RESIDUAL_POINTS = 512
 HIGH_RESIDUAL_FILE = "highest_residual_points_case_1.csv"
@@ -229,7 +230,7 @@ r_edges = np.linspace(0.01, r_max, N)
 theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 
 round_floats = lambda expr, ndigits: expr.xreplace({f: Float(round(float(f), ndigits)) for f in expr.atoms(Float)})
-f_per_idx = 10
+f_per_idx = 0
 mu_equals_nu = False
 sh_mu_nu_rbcs = False
 mu, nu = (1, 1) if mu_equals_nu else symbols('mu nu', real = True)
@@ -366,7 +367,7 @@ elif sh_mu_nu_rbcs:
 else:
     f = [\
          0.0480340324897402*r*sin(1.84080793412163*r)*sin(tanh(mu)) + (0.208036361383951 - 0.0655337432507525*tanh(mu - 0.887908976814556))*sin((r - 5.07551711479456e-5)*sin(tanh(0.542772471705644*r + 3.3615800975248e-5))*sech(tanh(tanh(tanh(mu))))) + (49.5484592544836 - 18.6908937587448*mu)*(0.195872680642965*mu*nu + 1.88578587659083*nu + 0.001408497686864) + 0.977842800665703*(0.00286990448387994*nu - 0.727733476654549)*(-0.166195579263443*nu - 0.215161826706427*sech(r) + 3.56281508996299)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57633302952875) - 0.794533617008966*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + tanh(nu) + sech(mu) + 8.47173548516884) + (-7.25540455008624*nu*(-mu - 9.61733762658069)*(mu - 2.65094348313446) - tanh(11.1022140247273*sech(nu)))*(-1.56607067660726e-6*nu*(mu - 12.99306758379) - 0.00180882131212939*sech(nu) + 0.504783188229183) + sech(nu + 2.58992970880596*sech(nu) - 2.28768232271063),
-         (10.965673894636 - 4.14867065644361*mu)*(0.918999397523514*mu*nu + 33.7930052104063*nu) + (-0.000510707697731164*mu*(-mu + 2*nu)*sin(nu) + 0.496382635254078)*(-0.0422532752823783*nu - 0.0381671392696203*sech(r) + 0.527912220580698)*(0.0102056736886403*tanh(nu)**2 + sech(r*cos(theta)) - 0.412379396319521)*sin(1.76101082213417*mu + 1.45938902692707*nu**2*(mu + 2*nu + 0.855876454973818) - 1.26755010643211*r*sin(theta) + cos(1.54171344513471*nu + cos(nu))) + (4.50318265297067e-5*nu - 0.0054207221038174*sech(nu) + 4.13967240175231)*(-0.920942234948725*nu*(-mu - 36.7605871235031)*(mu - 2.63550507642579) - 0.278026689258242*nu - 0.0185794857002645) - sin(1.47060370964485*r - 7.73422639443145)*tanh(r + 1.55919218167415) + sech(0.157988218314432*nu*sech(r) + 0.0193508589445812*r + cos(0.227976244133393*nu) + cos(1.45849108199662*r) + 2.85530348752089)
+         0.0458681047812681*r*sin(1.83655262875572*r)*sin(tanh(mu)) + (49.544698162166 - 18.6902444543227*mu)*(0.195870814803681*mu*nu + 1.88577663800403*nu + 0.000409231205202852) + (0.00236655123170145*nu - 0.713526969318837)*(-0.165532751254607*nu - 0.117027010143442*sech(r) + 3.5850015290037)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57811844158534) - 0.803239861860498*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + sech(mu) + 9.52101806405529) + (-7.25550417367005*nu*(-mu - 9.6175651258302)*(mu - 2.65102198105384) + tanh((mu - 31.5271687214139)*sech(nu)))*(-1.51120203929791e-6*nu*(mu - 11.1278689469132) - 0.00137279748418124*sech(nu) + 0.504783188229183) + 0.112579193587659*sin(r*sin(tanh(0.630950373076642*r + 2.04353573584371e-5))*sech(tanh(tanh(tanh(mu))))) + sech((0.329247344664438*mu + 1.08245985893031*nu - 3.39741587551312)*(0.00787678685370564*r*sin(r) + 1.03392948384204e-5*r + 0.0583414912755357*sech(r**2) + 0.507741265674475))
      ][1]
 '''
 best result for mu_equals_nu == False, threshold = 1
@@ -606,7 +607,15 @@ laplacian_f = diff(f, r, 2) + (1/r) * diff(f, r) + (1/(r**2)) * diff(f, theta, 2
 double_laplacian_f = diff(laplacian_f, r, 2) + (1/r) * diff(laplacian_f, r) + (1/(r**2)) * diff(laplacian_f, theta, 2)
 
 swift_hohenberg = mu*f + nu*f*f - f*f*f - (f + 2*laplacian_f + double_laplacian_f)
-
+if PRINT_SH_ONLY:
+    print("LAPLACIAN")
+    print("=========")
+    print(laplacian_f)
+    print("SH")
+    print("==")
+    with open("sh_str.txt", "w") as f:
+        f.write(str(swift_hohenberg))
+    exit()
 sh_eval = SympyDagEvaluator(swift_hohenberg, use_cse=False)
 
 if mu_equals_nu:
