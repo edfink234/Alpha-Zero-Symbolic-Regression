@@ -230,8 +230,8 @@ r_edges = np.linspace(0.01, r_max, N)
 theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 
 round_floats = lambda expr, ndigits: expr.xreplace({f: Float(round(float(f), ndigits)) for f in expr.atoms(Float)})
-f_per_idx = 0
-mu_equals_nu = False
+f_per_idx = 2
+mu_equals_nu = True
 sh_mu_nu_rbcs = False
 mu, nu = (1, 1) if mu_equals_nu else symbols('mu nu', real = True)
 f_eqn, r, theta = symbols('f r theta')

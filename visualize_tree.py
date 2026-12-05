@@ -703,12 +703,20 @@ def plot_expression_dag(expression, expression_type="postfix",
 
         if child0 != -1:
             graph.add_edge(
-                pydot.Edge(str(node_id), str(child0))
+                pydot.Edge(
+                    str(node_id),
+                    str(child0),
+                    headlabel="L" if child1 != -1 else ""
+                )
             )
 
         if child1 != -1:
             graph.add_edge(
-                pydot.Edge(str(node_id), str(child1))
+                pydot.Edge(
+                    str(node_id),
+                    str(child1),
+                    headlabel="R"
+                )
             )
 
     if title:
@@ -779,11 +787,11 @@ def test_visualize():
             prefix_expr = "- + * + - - - - - * + * * * + + + * - * x0 21.98251102023205 0.1696190518730082 * - ~ + * * - * * 13.641233388900535 x0 + x0 1.8818987007940742 - ~ acos sin * x0 4 12.69386693673799 + 0.37164538626278115 arccos sqrt sqrt x0 - x0 cos + -0.3238814038415719 cos x0 5.038385142644697 * * 4 - x0 1 + * - 0.6911266210253895 x0 * -0.1926020595847093 sin * 10.671446617851876 x0 -5.81663141054113 acos sech arccos x0 - * sqrt x0 * -3.944315031368609 4 3.700045228092431 * 83.26636307516488 tanh * 4 x0 * -0.1513537486330349 sin * x0 28.55159091259145 ~ - x0 1.038496248239717 1.2461076172271626 - 1.0045833281395233 sqrt x0 * 11.265804084395839 acos sech - cos x0 0.7184073949666487 4 asin * 0.013010563142755166 cos * 69.41897804095233 x0 * cos * x0 - -61.73609141520944 * x0 4.637872135650893 0.010940773676288767 * arcsin sech - 0.4110442138054884 sqrt x0 3.2298478081246653 * -0.57975678301296 sech arcsin x0 ~ * 3.243379230051854 sech * -11.832940848891166 tanh x0 * 0.001956972023114659 sin * x0 -96.23722600552559 9.570796326794897 sech + 7.3434212372775844 * * asin - 0.7710437902358543 x0 9.769687010344823 -417.04456715206885 - 0.1593079621673323 acos - cos * x0 4.1255761011132455 5.549663731896359e-07"
             print(prefix_to_postfix(prefix_expr))
         elif rpn_to_pn:
-            postfix_expr = "x0 21.98251102023205 * 0.1696190518730082 - 13.641072185670984 x0 * x0 -1.9182181920524706 - * x0 4 * sin acos ~ 13.060302602534446 - - 0.37009864755589583 x0 sqrt sqrt arccos + * x0 -0.3238814038415719 x0 cos + cos - * -4.999614381245442 - ~ 4 x0 1 - * x0 -0.6903908419736177 + 0.19264923863345074 10.671446617851876 x0 * sin * * -5.9236947648462115 + * - x0 arccos sech acos * * x0 sqrt 2 8.062197397945244 * * 3.6488068441137274 + - -83.36980539290025 4 x0 * tanh * - -0.15101595617913127 x0 28.55159091259145 * sin * + x0 1.038496248239717 - ~ * 1.2470494087388007 * 1.0045016093755044 x0 sqrt - * -11.264738501159213 x0 cos 0.7184073949666487 - sech acos * - 4 * 0.013010563142755166 69.41897804095233 x0 * cos * asin - x0 -61.73609141520944 x0 4.637872135650893 * - * cos 0.010938233414480353 * - 0.4110442138054884 x0 sqrt - sech arcsin -3.221477401399012 * + 0.5778123512012252 x0 arcsin sech * + -3.1351670114885692 -11.832940848891166 x0 asin * sech * ~ + 0.00195798755829556 x0 -96.23722600552559 * sin * + 9.570796326794897 * 7.3434212372775844 0.7710437902358543 x0 - asin 9.769687010344823 * -417.04456715206885 * + sech + 0.2069850124754552 x0 4.1255761011132455 * cos 5.549663731896359e-07 - acos - -"
+            postfix_expr = "a a r 4 ^ ^ * r 3 ^ * r sin * theta sin * a a r 4 ^ ^ * theta sin * r cos * +"
             print(postfix_to_prefix(postfix_expr))
             assert(prefix_to_postfix(postfix_to_prefix(postfix_expr)) == postfix_expr)
         elif in_to_rpn:
-            infix_expr = '-(sin(r) - cos(r)/r + 3*sin(r)/r**2 + 6*cos(r)/r**3 - 6*sin(r)/r**4)*sin(theta) - sin(r)**3*sin(theta)**3 + sin(r)**2*sin(theta)**2 + 2*sin(r)*sin(theta) - (-sin(theta)*cos(r) - sin(r)*sin(theta)/r - 2*sin(theta)*cos(r)/r**2 + 2*sin(r)*sin(theta)/r**3)/r - 2*sin(theta)*cos(r)/r - (sin(r) - cos(r)/r + sin(r)/r**2)*sin(theta)/r**2 + 2*sin(r)*sin(theta)/r**2'.replace("**","^")
+            infix_expr = '0.999950000416665**(r**4)*(3.99552029162904e-8*r**6*sin(r) - 0.000399545369893935*r**3*cos(r) - 0.000599318054840902*r**2*sin(r) - 0.998846776839887*sin(r))*sin(theta) - 0.998846776839887*0.999950000416665**(r**4)*sin(r)*sin(theta)/r**2 + (-0.000199772684946967*0.999950000416665**(r**4)*r**3*sin(r)*sin(theta) + 0.998846776839887*0.999950000416665**(r**4)*sin(theta)*cos(r))/r'.replace("**","^")
                 
             infix_expr_subbed = rpn_to_infix(rpn_expr:=infix_to_rpn(infix_expr))
             
@@ -836,7 +844,7 @@ def test_visualize():
                 plot_pn_expression_tree(complete_pn_expr, save = save, include_expression_in_title = False)
 
             else:
-                complete_rpn_expr = 'r sin ~ theta sin * theta sin r cos * r / + r sin theta sin * r 2 ^ / -'
+                complete_rpn_expr = 'r sin theta sin * r sin theta sin * * r cos r cos + + sin'
                 print(f"rpn_to_infix = {rpn_to_infix(complete_rpn_expr)}")
                 
                 
