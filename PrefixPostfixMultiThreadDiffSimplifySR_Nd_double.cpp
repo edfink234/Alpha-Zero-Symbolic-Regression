@@ -15972,11 +15972,66 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
     //Build the ansatz that satisfies the initial and boundary conditions exactly.
     assert(x.expression_type == "postfix");
     constexpr const char* PI = "3.141592653589793";
-    std::vector<std::string> ansatz = {"12.5"};
+    std::vector<std::string> ansatz = {"12.5", "-2", PI, PI, "*", "/", "1", PI, "x0", "*", "cos", "+", "*", "2", PI, PI, "*", "/", "1", PI, "x1", "*", "cos", "-", "*", "-", "exp", "*", "x2"};
     //first add initial condition to ansatz \frac{1}{0.08}\exp\left(-\frac{2}{\pi^{2}}\left(1+\cos(\pi x)\right)-\frac{2}{\pi^{2}}\left(1-\cos(\pi y)\right)\right)
     //then add x2 (t)
     //then loop over x.pieces[0]: if token=="x0", push-back sin(pi*x), and if token=="x3" push_back cos(pi*x)
-    
+    for (const std::string& i: x.pieces)
+    {
+        if (i=="x0")
+        {
+            //replace "x" with "sin(PI*x)"
+            //PI, "x0", "*", "sin"
+            ansatz.push_back(PI);
+            ansatz.push_back("x0");
+            ansatz.push_back("*");
+            ansatz.push_back("sin");
+        }
+        else if (i=="x1")
+        {
+            //replace "y" with "cos(PI*y)"
+            //PI, "x1", "*", "cos"
+            ansatz.push_back(PI);
+            ansatz.push_back("x1");
+            ansatz.push_back("*");
+            ansatz.push_back("cos");
+        }
+        else if (i=="x3")
+        {
+            //replace "x" with "cos(PI*x)"
+            //PI, "x0", "*", "cos"
+            ansatz.push_back(PI);
+            ansatz.push_back("x0");
+            ansatz.push_back("*");
+            ansatz.push_back("cos");
+        }
+        else
+        {
+            ansatz.push_back(i);
+        }
+    }
+    ansatz.push_back("*");
+    ansatz.push_back("+");
+    //TODO: put this function in a namespace, and loop over x0, x1, x2 and check nontriviality here instead of in fitFunctionToData(...)
+    for (const std::string& i: Board::__input_vars) //loop over each variable in f_assembled
+    {
+        if (f_const_tol > 0)
+        {
+            if (x.expression_type == "prefix")
+            {
+                x.derivePrefix(0, f_assembled.size() - 1, i, f_assembled, grasp);
+            }
+            else //postfix
+            {
+                x.derivePostfix(0, f_assembled.size() - 1, i, f_assembled, grasp);
+            }
+            if (isZero(x.expression_evaluator(x.params, x.derivat), f_const_tol)) //Ignore the trivial solution (N-d functions)!
+            {
+                results = std::vector<std::vector<std::string>>{std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}};
+                return results;
+            }
+        }
+    }
     
     std::vector<std::vector<std::string>> results;
     std::vector<std::string> result;
@@ -15985,13 +16040,13 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
     grasp.reserve(100);
     std::vector<std::string> temp;
     temp.reserve(50);
-    std::string kappa = "const0";
+    std::string kappa = "1";
     if (x.expression_type == "prefix")
     {
         //- + T_t * - 1 * y y T_x * kappa + T_{xx} T_{yy}
         result.push_back("-"); //-
         result.push_back("+"); //+
-        x.derivePrefix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
+        x.derivePrefix(0, ansatz.size()-1, "x2", ansatz, grasp);
         for (const std::string& i: x.derivat) //T_t
         {
             result.push_back(i);
@@ -16002,7 +16057,7 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
         result.push_back("*");
         result.push_back("x1");
         result.push_back("x1");
-        x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+        x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
         for (const std::string& i: x.derivat) //T_x
         {
             result.push_back(i);
@@ -16010,14 +16065,14 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
         result.push_back("*"); //*
         result.push_back(kappa); //kappa
         result.push_back("+"); //+
-        x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+        x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
         temp = x.derivat;
         x.derivePrefix(0, temp.size()-1, "x0", temp, grasp);
         for (const std::string& i: x.derivat) //T_xx
         {
             result.push_back(i);
         }
-        x.derivePrefix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+        x.derivePrefix(0, ansatz.size()-1, "x1", ansatz, grasp);
         temp = x.derivat;
         x.derivePrefix(0, temp.size()-1, "x1", temp, grasp);
         for (const std::string& i: x.derivat) //T_yy
@@ -16028,7 +16083,7 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
     else if (x.expression_type == "postfix")
     {
         //T_t 1 y y * - T_x * + kappa T_{xx} T_{yy} + * -
-        x.derivePostfix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
+        x.derivePostfix(0, ansatz.size()-1, "x2", ansatz, grasp);
         for (const std::string& i: x.derivat) //T_t
         {
             result.push_back(i);
@@ -16038,7 +16093,8 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
         result.push_back("x1");
         result.push_back("*");
         result.push_back("-");
-        x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+        x.derivePostfix(0, ansatz.size()-1, "x0", ansatz, grasp);
+        temp = x.derivat;
         for (const std::string& i: x.derivat) //T_x
         {
             result.push_back(i);
@@ -16046,15 +16102,13 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
         result.push_back("*");
         result.push_back("+"); //+
         result.push_back(kappa); //kappa
-        x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
-        temp = x.derivat;
         x.derivePostfix(0, temp.size()-1, "x0", temp, grasp);
         for (const std::string& i: x.derivat) //T_xx
         {
             result.push_back(i);
         }
 
-        x.derivePostfix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+        x.derivePostfix(0, ansatz.size()-1, "x1", ansatz, grasp);
         temp = x.derivat;
         x.derivePostfix(0, temp.size()-1, "x1", temp, grasp);
         for (const std::string& i: x.derivat) //T_yy
@@ -17498,11 +17552,103 @@ namespace ExampleProblems
     {
         double threshold = 1.;
         constexpr double PI = 3.141592653589793;
-        auto data = createSobolMesh(1000, 4, {0.0, -1, 0.0, 0.0}, {2., 1., 20.0, 2.});
+        std::vector<std::string> bad_ops = {"exp", "ln", "log", "^", "/", "arcsin", "asin", "acos", "arccos", "sqrt"};
+        constexpr int num_diff_eqns = 1;
+       
+        constexpr bool read_from_file = true;
+        constexpr const char* filename = "TwoDAdvectionDiffusionTestFile.txt";
+        std::string pert_mode = "sub_tree";
+        std::string simplify_mode = "total";
+        std::string eval_type = "dag";
+        int completeTree = 1, max_dag = 0, fit = 0, fitIters = 5, fullPrec = 0;
+        std::vector<int> depth = {3};
+        double ConstCacheThresh = 1.2;
+        unsigned int num_threads = 0;
+        std::string numThreads, theDepth, theCompleteTree, theMaxDag, theFit, theNumFitIters, theFitType = "RandomJitter", theBadOps, Algorithm = algorithm, theFullPrec;
+        std::string theSeedExpr = "";
+        std::vector<std::vector<std::string>> theSeedExprs(1);
+        std::string theConstCacheThresh;
+        int NumPoints = 18;
+        std::string theNumPoints;
+        bool linspace_spaced = true;
+        std::string theConstTokens = "default";
+        std::vector<int> maxsizes(3);
+        std::string nontrivialityPrefactor, constTolFactor, factor, xtol, ftol, maxsize, Threshold;
+        
+        if (read_from_file)
+        {
+            std::ifstream inObj(filename);
+            
+            std::getline(inObj, Algorithm);
+            std::getline(inObj, theSeedExpr);
+            std::getline(inObj, pert_mode);
+            std::getline(inObj, simplify_mode);
+            std::getline(inObj, theCompleteTree);
+            std::getline(inObj, theMaxDag);
+            std::getline(inObj, theDepth);
+            std::getline(inObj, eval_type);
+            std::getline(inObj, numThreads);
+            std::getline(inObj, theFit);
+            std::getline(inObj, theNumFitIters);
+            std::getline(inObj, theFitType);
+            std::getline(inObj, theConstCacheThresh);
+            std::getline(inObj, theBadOps);
+            std::getline(inObj, theFullPrec);
+            std::getline(inObj, theNumPoints);
+            std::getline(inObj, theConstTokens);
+            std::getline(inObj, nontrivialityPrefactor);
+            std::getline(inObj, constTolFactor);
+            std::getline(inObj, factor);
+            std::getline(inObj, xtol);
+            std::getline(inObj, ftol);
+            std::getline(inObj, maxsize);
+            std::getline(inObj, Threshold);
+            
+            fullPrec = std::stoi(theFullPrec);
+            num_threads = std::stoi(numThreads);
+            depth[0] = std::stoi(theDepth);
+            completeTree = std::stoi(theCompleteTree);
+            max_dag = std::stoi(theMaxDag);
+            fit = std::stoi(theFit);
+            fitIters = std::stoi(theNumFitIters);
+            ConstCacheThresh = std::stod(theConstCacheThresh);
+            bad_ops = split(theBadOps);
+            Board::nontrivialityPrefactor = (nontrivialityPrefactor.size()) ? Stod(nontrivialityPrefactor) : Board::nontrivialityPrefactor;
+            Board::constTolFactor = (constTolFactor.size()) ? Stod(constTolFactor) : Board::constTolFactor;
+            Board::factor = (factor.size()) ? Stod(factor) : Board::factor;
+            Board::xtol = (xtol.size()) ? Stod(xtol) : Board::xtol;
+            Board::ftol = (factor.size()) ? Stod(ftol) : Board::ftol;
+            maxsizes[0] = std::stoi(maxsize);
+            threshold = std::stod(Threshold);
+
+            std::cout << "Algorithm = " << Algorithm << "\n";
+            std::cout << "theSeedExpr = " << theSeedExpr << "\n";
+            std::cout << "pert_mode = " << pert_mode << '\n';
+            std::cout << "simplify_mode = " << simplify_mode << '\n';
+            std::cout << "completeTree = " << completeTree << '\n';
+            std::cout << "max_dag = " << max_dag << '\n';
+            std::cout << "depth = " << depth << '\n';
+            std::cout << "eval_type = " << eval_type << '\n';
+            std::cout << "num_threads = " << num_threads << '\n';
+            std::cout << "fit = " << fit << '\n';
+            std::cout << "fitIters = " << fitIters << '\n';
+            std::cout << "theFitType = " << theFitType << '\n';
+            std::cout << "ConstCacheThresh = " << ConstCacheThresh << '\n';
+            std::cout << "bad_ops = " << bad_ops << '\n';
+            std::cout << "NumPoints = " << NumPoints << '\n';
+            std::cout << "theConstTokens = " << theConstTokens << '\n';
+            std::cout << "Board::nontrivialityPrefactor = " << Board::nontrivialityPrefactor << '\n';
+            std::cout << "Board::constTolFactor = " << Board::constTolFactor << '\n';
+            std::cout << "maxsizes = " << maxsizes << '\n';
+            std::cout << "threshold = " << maxsizes << '\n';
+        }
+        //x0 is x, x1 is y, x2 is t, and x3 is x again.
 //        data.col(1) = (data.col(1)*PI).array().sin(); //sin(pi*x)
 //        data.col(2) = (data.col(2)*PI).array().cos(); //cos(pi*x)
 //        data.col(3) = (data.col(3)*PI).array().cos(); //cos(pi*y)
 //        data.col(4) = (1./.08)*((-2./(PI*PI))*((1.+data.col(2).array()) + (1.-data.col(3).array()))).exp();
+        auto data = createSobolMesh(NumPoints, 4, {0.0, -1, 0.0, 0.0}, {2., 1., 20.0, 2.});
+
         std::cout << "data = " << data << '\n'; exit(1);
         if (random_seed.first.empty())
         {
@@ -17512,13 +17658,13 @@ namespace ExampleProblems
         if (strcmp(algorithm, "RandomSearch") == 0)
         {
             RandomSearch(TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
-                         3 /*number of equations in differential equation system*/,
+                         1 /*number of equations in differential equation system*/,
                          data /*data used to solve differential equation*/,
-                         std::vector<int>{24} /*fixed depths of generated solution*/,
-                         "prefix" /*expression representation*/,
+                         depth /*fixed depths of generated solution*/,
+                         "postfix" /*expression representation*/,
                          0 /*num_consts_diff: number of constants in differential equation*/,
                          "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
-                         5 /*number of fit iterations*/,
+                         fitIters /*number of fit iterations*/,
                          "naive_numerical" /*method for computing the gradient*/,
                          true /*cache*/,
                          time /*time to run the algorithm in seconds*/,
@@ -17530,25 +17676,25 @@ namespace ExampleProblems
                          true /*whether or not to include ALL of the features in all of the generated expressions*/,
                          {} /*custom features that the SR-found equations are required to contain*/,
                          random_seed.first, // "vortexTest.txt" /*filename to save current best expression found (instead of outputting them to standard out*/
-                         {} /*optional max-sizes of each of the expressions in the generated solution*/,
+                         maxsizes /*optional max-sizes of each of the expressions in the generated solution*/,
                          {} /*function-vector to be added to each funtion-vector found by symbolic-regressor in each iteration; logic is user-implemented*/,
-                         "vector" /*evaluation type: can be "dag", "scalar", or "vector"*/,
+                         eval_type /*evaluation type: can be "dag", "scalar", or "vector"*/,
                          50 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
                          false /*whether to explicitly print out the result of plugging in the best found expression into the system being solved*/,
-                         std::vector<std::string>{} /*operators to restrict in the search*/,
-                         1.2 /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
-                         "total" /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
-                         0 /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
+                         bad_ops /*operators to restrict in the search*/,
+                         ConstCacheThresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
+                         simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
+                         max_dag /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
                          false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                          std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/);
         }
         else
         {
             SimulatedAnnealing(TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
-                3 /*number of equations in differential equation system*/,
+                1 /*number of equations in differential equation system*/,
                 data /*data used to solve differential equation*/,
-                std::vector<int>{20} /*fixed depths of generated solution*/,
-                "prefix" /*expression representation*/,
+                depth /*fixed depths of generated solution*/,
+                "postfix" /*expression representation*/,
                 0/*2*/ /*num_consts_diff: number of constants in differential equation*/,
                 "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
                 5 /*number of fit iterations*/,
@@ -17564,27 +17710,27 @@ namespace ExampleProblems
                 true /*whether or not to include ALL of the features in all of the generated expressions*/,
                 {} /*custom features that the SR-found equations are required to contain*/,
                 random_seed.first /*filename to save current best expression found (instead of outputting them to standard out)*/,
-                {} /*optional max-sizes of each of the expressions in the generated solution*/,
+                max_sizes /*optional max-sizes of each of the expressions in the generated solution*/,
                 {} /*function-vector to be added to each funtion-vector found by symbolic-regressor in each iteration; logic is user-implemented*/,
-                "vector" /*evaluation type: can be "dag", "scalar", or "vector"*/,
+                eval_type /*evaluation type: can be "dag", "scalar", or "vector"*/,
                 1000000 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
                 false /*whether to explicitly print out the result of plugging in the best found expression into the system being solved*/,
-                std::vector<std::string>{} /*operators to restrict in the search*/,
-                1.2 /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
-                "total" /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
-                0 /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
+                bad_ops /*operators to restrict in the search*/,
+                ConstCacheThresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
+                simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
+                max_dag /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
                 false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                 std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/,
-                {} /*seed expressions*/,
+                theSeedExpr /*seed expressions*/,
                 false /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
                 random_seed.second /*value for random seed, < 0 means it will be set to RANDOM_SEED if RANDOM_SEED > 0 else with std::mt19937*/,
                 0.0 /*T_min*/,
                 0.0 /*T_max*/,
                 [](double ratio, double t_val) -> double {return 0.9;} /*Temperature update `T = std::max(T_min, r*T)`, where `r` is the return-value of this function, `ratio` is defined as `T_min / T_max`, and `t_val` is the current time, where 1 time-step = 1 applied simulated-annealing perturbation */,
                 "" /*file to save SNE values in each equation in the differential equation system; if empty, data not saved but outputted to screen*/,
-                false /*where or not to complete the trees of each sr-expression after a new best expression-vec is found*/,
-                "sub_tree" /*perturbation option: either "sub_array", "n_random", "constants_only", "constants_only_vec", "constants_only_N", or (default) "sub_tree"*/,
-                false /*whether or not to sync the current expression of each thread with the global current best*/,
+                completeTree /*where or not to complete the trees of each sr-expression after a new best expression-vec is found*/,
+                pert_mode /*perturbation option: either "sub_array", "n_random", "constants_only", "constants_only_vec", "constants_only_N", or (default) "sub_tree"*/,
+                true /*whether or not to sync the current expression of each thread with the global current best*/,
                 false /*In the case x.pieces.size() > 1, whether to perturb all expressions before checking the score or not*/);
         }
     }

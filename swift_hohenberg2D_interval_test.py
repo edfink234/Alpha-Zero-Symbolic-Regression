@@ -7,7 +7,67 @@ import sympy as sp
 from numpy import linspace
 from itertools import product
 import math
+from time import time
+import argparse
+import json
+import os
+import numpy as np
 
+from concurrent.futures import ProcessPoolExecutor
+
+_WORKER_DAG = None
+_WORKER_BACKEND = None
+_WORKER_R_VALS = None
+_WORKER_THETA_VALS = None
+
+def initialize_worker(expr, r_float_vals, theta_float_vals, eps):
+    global _WORKER_DAG
+    global _WORKER_BACKEND
+    global _WORKER_R_VALS
+    global _WORKER_THETA_VALS
+
+    _WORKER_BACKEND = IntervalBackend()
+    _WORKER_DAG = IntervalDagEvaluator(expr, use_cse=False)
+
+    _WORKER_R_VALS = [
+        interval[v - eps, v + eps]
+        for v in r_float_vals
+    ]
+    _WORKER_THETA_VALS = [
+        interval[v - eps, v + eps]
+        for v in theta_float_vals
+    ]
+
+
+def evaluate_radial_block(bounds):
+    i_begin, i_end = bounds
+
+    # Reused for every point handled by this process.
+    workspace = [None] * len(_WORKER_DAG.nodes)
+    total = interval[0.0, 0.0]
+    count = 0
+
+    for i in range(i_begin, i_end):
+        r_val = _WORKER_R_VALS[i]
+
+        for theta_val in _WORKER_THETA_VALS:
+            residual = _WORKER_DAG.evaluate(
+                {
+                    "r": r_val,
+                    "theta": theta_val,
+                },
+                _WORKER_BACKEND,
+                workspace,
+            )
+
+            total += square_interval(residual)
+            count += 1
+
+    return (
+        float(total[0][0]),
+        float(total[0][1]),
+        count,
+    )
 
 class Interval:
     @staticmethod
@@ -203,67 +263,80 @@ class IntervalDagEvaluator:
         dfs(self.root)
         self.postorder = out
 
-    def evaluate(self, env, backend):
-        values = {}
+    def evaluate(self, env, backend, values=None):
+        if values is None:
+            values = [None] * len(self.nodes)
 
         for i in self.postorder:
             op, data, children = self.nodes[i]
 
             if op == "symbol":
                 if data not in env:
-                    raise KeyError("Missing value for symbol '%s'" % data)
+                    raise KeyError(f"Missing value for symbol {data!r}")
                 values[i] = env[data]
+                continue
 
-            elif op == "const":
+            if op == "const":
                 values[i] = backend.const(data)
+                continue
+
+            if op == "add":
+                out = values[children[0]]
+                for child in children[1:]:
+                    out = backend.add(out, values[child])
+
+            elif op == "mul":
+                out = values[children[0]]
+                for child in children[1:]:
+                    out = backend.mul(out, values[child])
+
+            elif op == "pow":
+                out = backend.pow(
+                    values[children[0]],
+                    values[children[1]]
+                )
+
+            elif op == "sin":
+                out = backend.sin(values[children[0]])
+
+            elif op == "cos":
+                out = backend.cos(values[children[0]])
+
+            elif op == "exp":
+                out = backend.exp(values[children[0]])
+
+            elif op == "log":
+                out = backend.log(values[children[0]])
+
+            elif op == "sqrt":
+                out = backend.sqrt(values[children[0]])
+
+            elif op == "tanh":
+                out = backend.tanh(values[children[0]])
+
+            elif op == "abs":
+                out = backend.abs(values[children[0]])
 
             else:
-                ch = [values[c] for c in children]
+                raise RuntimeError(f"Unknown op {op!r}")
 
-                if op == "add":
-                    out = ch[0]
-                    for x in ch[1:]:
-                        out = backend.add(out, x)
-
-                elif op == "mul":
-                    out = ch[0]
-                    for x in ch[1:]:
-                        out = backend.mul(out, x)
-
-                elif op == "pow":
-                    out = backend.pow(ch[0], ch[1])
-
-                elif op == "sin":
-                    out = backend.sin(ch[0])
-
-                elif op == "cos":
-                    out = backend.cos(ch[0])
-
-                elif op == "exp":
-                    out = backend.exp(ch[0])
-
-                elif op == "log":
-                    out = backend.log(ch[0])
-
-                elif op == "sqrt":
-                    out = backend.sqrt(ch[0])
-
-                elif op == "tanh":
-                    out = backend.tanh(ch[0])
-
-                elif op == "abs":
-                    out = backend.abs(ch[0])
-
-                else:
-                    raise RuntimeError("Unknown op '%s'" % op)
-
-                values[i] = out
+            values[i] = out
 
         return values[self.root]
 
-
 def square_interval(x):
-    return x * x
+    if len(x) != 1:
+        raise RuntimeError(f"Expected one interval component, got {x}")
+
+    lo = float(x[0][0])
+    hi = float(x[0][1])
+
+    if lo <= 0.0 <= hi:
+        return interval[0.0, max(lo * lo, hi * hi)]
+
+    a = lo * lo
+    b = hi * hi
+    return interval[min(a, b), max(a, b)]
 
 
 # -------------------------
@@ -274,7 +347,7 @@ N = 100
 PERIODIC_IN_THETA = True
 
 r_float_vals = linspace(0.01, 10, N).tolist()
-theta_float_vals = linspace(0, 2 * math.pi, N).tolist()
+theta_float_vals = linspace(0, 2 * math.pi, N, endpoint=False).tolist()
 
 eps = 1e-14
 r_vals = [interval[v - eps, v + eps] for v in r_float_vals]
@@ -299,7 +372,7 @@ expr = (
 )[1]
 
 print(f"expr instantiated")
-
+start = time()
 # If you already have a SymPy SH residual expression from the symbolic script,
 # replace expr above with that exact SymPy expression.
 
@@ -319,8 +392,9 @@ print(r_vals[0], r_vals[0][0][0], r_vals[0][0][1])
 # -------------------------
 
 f_vals = []
+workspace = [None] * len(dag.nodes)
 for r_val, theta_val in product(r_vals, theta_vals):
-    val = dag.evaluate({"r": r_val, "theta": theta_val}, backend)
+    val = dag.evaluate({"r": r_val, "theta": theta_val}, backend, workspace)
     f_vals.append(val)
 
 print("\nlen(f_vals) =", len(f_vals))
@@ -332,6 +406,7 @@ for v2 in f_vals_squared:
     total += v2
 
 print("total =", total)
+print(f"Time taken = {time() - start}")
 #print("zip(product(r_vals, theta_vals), f_vals_squared) = ", *list(zip(product(r_vals, theta_vals), f_vals_squared)), sep='\n')
 
 """
