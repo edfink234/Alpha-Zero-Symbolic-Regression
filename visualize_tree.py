@@ -844,7 +844,7 @@ def test_visualize():
                 plot_pn_expression_tree(complete_pn_expr, save = save, include_expression_in_title = False)
 
             else:
-                complete_rpn_expr = '12.5 -2 PI PI * / 1 PI x0 * cos + * 2 PI PI * / 1 PI x1 * cos - * - exp *'
+                complete_rpn_expr = 'x0 tanh x0 sech sqrt sech sqrt *'
                 print(f"rpn_to_infix = {rpn_to_infix(complete_rpn_expr)}")
                 
                 

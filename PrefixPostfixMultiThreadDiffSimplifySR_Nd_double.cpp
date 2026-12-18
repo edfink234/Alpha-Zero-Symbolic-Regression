@@ -15976,7 +15976,7 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
     //first add initial condition to ansatz \frac{1}{0.08}\exp\left(-\frac{2}{\pi^{2}}\left(1+\cos(\pi x)\right)-\frac{2}{\pi^{2}}\left(1-\cos(\pi y)\right)\right)
     //then add x2 (t)
     //then loop over x.pieces[0]: if token=="x0", push-back sin(pi*x), and if token=="x3" push_back cos(pi*x)
-    for (const std::string& i: x.pieces)
+    for (const std::string& i: x.pieces[0])
     {
         if (i=="x0")
         {
@@ -16013,25 +16013,25 @@ std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fi
     ansatz.push_back("*");
     ansatz.push_back("+");
     //TODO: put this function in a namespace, and loop over x0, x1, x2 and check nontriviality here instead of in fitFunctionToData(...)
-    for (const std::string& i: Board::__input_vars) //loop over each variable in f_assembled
-    {
-        if (f_const_tol > 0)
-        {
-            if (x.expression_type == "prefix")
-            {
-                x.derivePrefix(0, f_assembled.size() - 1, i, f_assembled, grasp);
-            }
-            else //postfix
-            {
-                x.derivePostfix(0, f_assembled.size() - 1, i, f_assembled, grasp);
-            }
-            if (isZero(x.expression_evaluator(x.params, x.derivat), f_const_tol)) //Ignore the trivial solution (N-d functions)!
-            {
-                results = std::vector<std::vector<std::string>>{std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}};
-                return results;
-            }
-        }
-    }
+//    for (const std::string& i: Board::__input_vars) //loop over each variable in f_assembled
+//    {
+//        if (f_const_tol > 0)
+//        {
+//            if (x.expression_type == "prefix")
+//            {
+//                x.derivePrefix(0, f_assembled.size() - 1, i, f_assembled, grasp);
+//            }
+//            else //postfix
+//            {
+//                x.derivePostfix(0, f_assembled.size() - 1, i, f_assembled, grasp);
+//            }
+//            if (isZero(x.expression_evaluator(x.params, x.derivat), f_const_tol)) //Ignore the trivial solution (N-d functions)!
+//            {
+//                results = std::vector<std::vector<std::string>>{std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}};
+//                return results;
+//            }
+//        }
+//    }
     
     std::vector<std::vector<std::string>> results;
     std::vector<std::string> result;
@@ -17572,7 +17572,7 @@ namespace ExampleProblems
         std::string theNumPoints;
         bool linspace_spaced = true;
         std::string theConstTokens = "default";
-        std::vector<int> maxsizes(3);
+        std::vector<int> maxsizes(1);
         std::string nontrivialityPrefactor, constTolFactor, factor, xtol, ftol, maxsize, Threshold;
         
         if (read_from_file)
@@ -17620,9 +17620,10 @@ namespace ExampleProblems
             Board::ftol = (factor.size()) ? Stod(ftol) : Board::ftol;
             maxsizes[0] = std::stoi(maxsize);
             threshold = std::stod(Threshold);
+            theSeedExprs[0] = split(theSeedExpr);
 
             std::cout << "Algorithm = " << Algorithm << "\n";
-            std::cout << "theSeedExpr = " << theSeedExpr << "\n";
+            std::cout << "theSeedExpr = " << theSeedExprs[0] << "\n";
             std::cout << "pert_mode = " << pert_mode << '\n';
             std::cout << "simplify_mode = " << simplify_mode << '\n';
             std::cout << "completeTree = " << completeTree << '\n';
@@ -17710,7 +17711,7 @@ namespace ExampleProblems
                 true /*whether or not to include ALL of the features in all of the generated expressions*/,
                 {} /*custom features that the SR-found equations are required to contain*/,
                 random_seed.first /*filename to save current best expression found (instead of outputting them to standard out)*/,
-                max_sizes /*optional max-sizes of each of the expressions in the generated solution*/,
+                maxsizes /*optional max-sizes of each of the expressions in the generated solution*/,
                 {} /*function-vector to be added to each funtion-vector found by symbolic-regressor in each iteration; logic is user-implemented*/,
                 eval_type /*evaluation type: can be "dag", "scalar", or "vector"*/,
                 1000000 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
@@ -17721,7 +17722,7 @@ namespace ExampleProblems
                 max_dag /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
                 false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                 std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/,
-                theSeedExpr /*seed expressions*/,
+                theSeedExprs /*seed expressions*/,
                 false /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
                 random_seed.second /*value for random seed, < 0 means it will be set to RANDOM_SEED if RANDOM_SEED > 0 else with std::mt19937*/,
                 0.0 /*T_min*/,
@@ -19096,12 +19097,38 @@ namespace ExampleProblems
     
     void VortexRadialProfileTest(std::pair<std::string, int>& random_seed, const char* algorithm, double time)
     {
-        double threshold = 0.04;
+        double threshold = 0.1;
         auto data = createMeshgridVectors(101, 1, {0.0001}, {10.0});
-
+        bool read_from_file = true;
+        
+        std::string Algorithm = algorithm;
+        std::vector<std::vector<std::string>> seed_expr;
+        std::string pert_option = "sub_tree";
+        std::string simplify_mode = "total";
+        std::string completeTree;
+        int complete_tree = 1;
+        std::string maxDagNodes;
+        int maxDagNodes = 0;
+        std::string theDepth;
+        int the_depth = 7;
+        std::string evalType = "dag";
+        std::string NumThreads;
+        int num_threads = 0;
+        std::string Fit;
+        int FitIt = 1;
+        std::string numFitIters;
+        int num_fit_iters = 5;
+        std::string fitAlgorithm = "LevenbergMarquardt";
+        
+        
         if (random_seed.first.empty())
         {
             random_seed.first = "vortexTest.txt";
+        }
+        
+        if (read_from_file)
+        {
+            
         }
 
         if (strcmp(algorithm, "RandomSearch") == 0)
@@ -19142,8 +19169,8 @@ namespace ExampleProblems
             SimulatedAnnealing(VortexRadialProfile /*differential equation to solve*/,
                 3 /*number of equations in differential equation system*/,
                 data /*data used to solve differential equation*/,
-                std::vector<int>{20} /*fixed depths of generated solution*/,
-                "prefix" /*expression representation*/,
+                std::vector<int>{7} /*fixed depths of generated solution*/,
+                "postfix" /*expression representation*/,
                 0/*2*/ /*num_consts_diff: number of constants in differential equation*/,
                 "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
                 5 /*number of fit iterations*/,
@@ -19164,13 +19191,13 @@ namespace ExampleProblems
                 "vector" /*evaluation type: can be "dag", "scalar", or "vector"*/,
                 1000000 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
                 false /*whether to explicitly print out the result of plugging in the best found expression into the system being solved*/,
-                std::vector<std::string>{} /*operators to restrict in the search*/,
+                std::vector<std::string>{"exp", "^", "/"} /*operators to restrict in the search*/,
                 1.2 /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
                 "total" /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
                 0 /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
                 false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                 std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/,
-                {} /*seed expressions*/,
+                {split("x0 tanh x0 ~ ~ sech sqrt sech sqrt *")} /*seed expressions*/,
                 false /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
                 random_seed.second /*value for random seed, < 0 means it will be set to RANDOM_SEED if RANDOM_SEED > 0 else with std::mt19937*/,
                 0.0 /*T_min*/,
@@ -19990,7 +20017,7 @@ int main(int argc, char *argv[])
 
     }
     
-    ProblemOption choice = ProblemOption::WierdTrackFitter;
+    ProblemOption choice = ProblemOption::VortexRadialProfile;
     switch (choice)
     {
         case ProblemOption::BrightSolitonControlPDE:
