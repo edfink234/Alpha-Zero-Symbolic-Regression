@@ -217,7 +217,7 @@ np.sech = lambda x: 1.0/np.cosh(x)
 
 PERIODIC_IN_THETA = True
 PRINT_LATEX_ONLY = False
-PRINT_SH_ONLY = True
+PRINT_SH_ONLY = False
 SAVE_HIGH_RESIDUAL_POINTS = False
 N_HIGH_RESIDUAL_POINTS = 512
 HIGH_RESIDUAL_FILE = "highest_residual_points_case_1.csv"
@@ -225,14 +225,14 @@ HIGH_RESIDUAL_FILE = "highest_residual_points_case_1.csv"
 high_residual_candidates = []
 PlotType = "2D"
 N = 1000
-r_max = 100
+r_max = 10
 r_edges = np.linspace(0.01, r_max, N)
 theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 
 round_floats = lambda expr, ndigits: expr.xreplace({f: Float(round(float(f), ndigits)) for f in expr.atoms(Float)})
 f_per_idx = 2
 mu_equals_nu = False
-sh_mu_nu_rbcs = False
+sh_mu_nu_rbcs = True
 mu, nu = (1, 1) if mu_equals_nu else symbols('mu nu', real = True)
 f_eqn, r, theta = symbols('f r theta')
 f = None
@@ -267,9 +267,9 @@ elif sh_mu_nu_rbcs:
         return simplify(expr.xreplace(replacements))
     #\[f=b+a\xi^2+\frac{b_{\theta\theta}-a}{3}\xi^3+\xi^4g, \xi = \dfrac{r}{R} - 1\]
     xi = r/r_max - 1
-    a = (mu + nu)*sin(r_max)*sin(theta)*tanh(nu)
-    b = -0.0322667817092023*r_max*sin(theta) + sin(mu*nu)
-    g = (mu + nu)*sin(theta) + (nu + r)*sin(r)
+    a = 1.62389207840098e-5*nu*(mu + r_max) - nu*sin(theta)
+    b = 1.00000190447381*nu*sin(theta) + 0.256251426320882*r_max + sech(mu)
+    g = -0.0555796752333248*r**3*(mu + nu)*sin(theta)
     b_theta_theta = diff(b, theta, 2)
     f = b + a*xi*xi + ((b_theta_theta - a)/3)*xi*xi*xi + xi*xi*xi*xi*g
     print(f)
@@ -566,6 +566,39 @@ best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
         mse = 86186622879195.3; Added mu=10, nu=7.5
         mse = 216876760657870.7; Added mu=10, nu=10
         Average mse = 205409345306973.4
+best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
+==========================================================================
+    0.01 <= r <= 10, N = 5^2 = 25:
+        f = - 1.0 \cdot 10^{-5} \cdot \nu \cdot \left(\mu + 10\right) \cdot \left(\frac{r}{10} - 1\right)^{3} + 1.0 \cdot \nu \cdot \sin{\left(\theta \right)} - 0.05558 \cdot r^{3} \cdot \left(\mu + \nu\right) \cdot \left(\frac{r}{10} - 1\right)^{4} \cdot \sin{\left(\theta \right)} + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(2.0 \cdot 10^{-5} \cdot \nu \cdot \left(\mu + 10\right) - \nu \cdot \sin{\left(\theta \right)}\right) + \operatorname{sech}{\left(\mu \right)} + 2.56251
+        f = 1.00000190447381*nu*sin(theta) - 0.0555796752333248*r**3*(mu + nu)*(r/10 - 1)**4*sin(theta) + (r/10 - 1)**3*(-5.41297359466993e-6*nu*(mu + 10) - 6.3482460332942e-7*nu*sin(theta)) + (r/10 - 1)**2*(1.62389207840098e-5*nu*(mu + 10) - nu*sin(theta)) + sech(mu) + 2.56251426320882
+        SH DAG nodes = 247
+        f DAG nodes = 37
+        mse = 2363.08951428465; Added mu=0.01, nu=0.01
+        mse = 2169.934910313113; Added mu=0.01, nu=2.51
+        mse = 5749.42992768571; Added mu=0.01, nu=5
+        mse = 14153.114792964174; Added mu=0.01, nu=7.5
+        mse = 40476.466708020635; Added mu=0.01, nu=10
+        mse = 419.2057959463567; Added mu=2.51, nu=0.01
+        mse = 881.0864536404748; Added mu=2.51, nu=2.51
+        mse = 3721.3815012982404; Added mu=2.51, nu=5
+        mse = 11107.608208218518; Added mu=2.51, nu=7.5
+        mse = 42913.29521565077; Added mu=2.51, nu=10
+        mse = 578.0573162523966; Added mu=5, nu=0.01
+        mse = 830.4704533745285; Added mu=5, nu=2.51
+        mse = 3670.32610289204; Added mu=5, nu=5
+        mse = 11004.95767511662; Added mu=5, nu=7.5
+        mse = 42991.15206273334; Added mu=5, nu=10
+        mse = 1510.1244859317824; Added mu=7.5, nu=0.01
+        mse = 954.0336975546358; Added mu=7.5, nu=2.51
+        mse = 3892.957244951086; Added mu=7.5, nu=5
+        mse = 11372.506080168501; Added mu=7.5, nu=7.5
+        mse = 42186.114226624566; Added mu=7.5, nu=10
+        mse = 3890.8172096605745; Added mu=10, nu=0.01
+        mse = 1390.4980192827534; Added mu=10, nu=2.51
+        mse = 4216.070454331922; Added mu=10, nu=5
+        mse = 12110.036114711775; Added mu=10, nu=7.5
+        mse = 42244.234867324405; Added mu=10, nu=10
+        Average mse = 12271.878761557344
 '''
 formula_label = latex(f_float_rounded:=round_floats(f, 5), mul_symbol='dot')
 def sh_residual(g):

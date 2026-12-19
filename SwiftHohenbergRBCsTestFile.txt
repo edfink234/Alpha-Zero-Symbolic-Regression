@@ -1,5 +1,5 @@
 SimulatedAnnealing
-x1 sin x3 ~ * x0 sech -363.305984267811 x2 + * +,-0.0005630305627488997 x3 + x1 sin * x0 -0.9957825966803254 * x3 x2 + + +,x0 ~ x1 sin * x3 x2 + x0 x0 + + *
+x1 sin x3 ~ * x3 1.6233941810591096e-05 * x0 x2 + * +,1.0000019043948187 x3 * x1 sin * x0 0.25639941321981397 * x2 sech + +,x0 -0.055579675233324806 * x1 sin * x3 x2 + x0 x0 * * *
 2_sub_tree
 total
 1
@@ -10,7 +10,7 @@ dag
 1
 500
 LevenbergMarquardt
-1000000000
+10000000000
 exp - ln log / ^ arcsin asin acos arccos sqrt
 1
 s4096
@@ -22,5 +22,5 @@ s4096
 1e-5
 30
 10
-1
+.1
 0

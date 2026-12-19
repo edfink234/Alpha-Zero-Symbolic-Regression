@@ -12884,10 +12884,11 @@ std::vector<std::vector<std::string>> VortexRadialProfile(Board& x, bool fit)
     std::string infty = to_string_general(DBL_MAX);
 
     /*
-     Best score = 0.972546, SNE = 0.0282288
-     Squared-norm error for each equation: 0.0282288 0 0
-     Best expression = sin(acos((sech(x0) ^ 0.625850140725043)))
-     Best expression (original format) = sin acos ^ sech x0 0.625850140725043
+     threshold = 0.004:
+         Best score = 0.999246322987979, SNE = 0.000754245469493119
+         Squared-norm error for each equation: 0.000317435671153493 0 0.000436809798339626
+         Best expression = (tanh((x0 + (0.5873816864594291 * ~(x0)))) * (sech((0.4379193892677552 * (x0 + x0))) + 0.997920372752508))
+         Best expression (original format) = x0 0.5873816864594291 x0 ~ * + tanh 0.4379193892677552 x0 x0 + * sech 0.997920372752508 + *
      */
     
     if (x.expression_type == "prefix")
@@ -13741,21 +13742,26 @@ namespace SH
 
     /*
 from sympy import *; r, theta, mu, nu = symbols('r theta mu nu');
-print(eval("((sin(x0) * tanh(x3)) * (sin(x1) * (x2 + x3)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
-print(eval("(((-0.032266781709202295 * x0) * sin(x1)) + sin((x2 * x3)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
-print(eval("(((x2 + x3) * sin(x1)) + ((x3 + x0) * sin(x0)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
+print(eval("((sin(x1) * ~(x3)) + ((x3 * 1.6238920784009843e-05) * (x0 + x2)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
+print(eval("(((1.0000019044738082 * x3) * sin(x1)) + ((x0 * 0.25625142632088227) + sech(x2)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
+print(eval("(((x0 * -0.055579675233324806) * (x2 + x3)) * (sin(x1) * (x0 * x0)))\n".replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
      
      createSobolMesh(4096, 4, {0.01, 0.0, 0.01, 0.01}, {10.0, 6.28319, 10, 10})), bad_ops = {"exp", "ln", "log", "^", "/", "arcsin", "asin", "acos", "arccos", "sqrt"}
          Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = 1, r_max = 10:
-                Best score = 5.35353100518425e-10, SNE = 1867926044.50459
-                Squared-norm error for each equation: 1.01733569800528e-06 7.13675066586169e-07 1867926039.06853 5.4360550427428
-                Best expression = ((sin(x1) * ~(x3)) + (sech(x0) * (-363.305984267811 + x2))), (((-0.0005630305627488997 + x3) * sin(x1)) + ((x0 * -0.9957825966803254) + (x3 + x2))), ((~(x0) * sin(x1)) * ((x3 + x2) + (x0 + x0)))
-                Best expression (original format) = x1 sin x3 ~ * x0 sech -363.305984267811 x2 + * +, -0.0005630305627488997 x3 + x1 sin * x0 -0.9957825966803254 * x3 x2 + + +, x0 ~ x1 sin * x3 x2 + x0 x0 + + *
+            Best score = 5.35353100518425e-10, SNE = 1867926044.50459
+            Squared-norm error for each equation: 1.01733569800528e-06 7.13675066586169e-07 1867926039.06853 5.4360550427428
+            Best expression = ((sin(x1) * ~(x3)) + (sech(x0) * (-363.305984267811 + x2))), (((-0.0005630305627488997 + x3) * sin(x1)) + ((x0 * -0.9957825966803254) + (x3 + x2))), ((~(x0) * sin(x1)) * ((x3 + x2) + (x0 + x0)))
+            Best expression (original format) = x1 sin x3 ~ * x0 sech -363.305984267811 x2 + * +, -0.0005630305627488997 x3 + x1 sin * x0 -0.9957825966803254 * x3 x2 + + +, x0 ~ x1 sin * x3 x2 + x0 x0 + + *
          Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = 1, r_max = 100:
-                Best score = 3.97813222862673e-10, SNE = 2513742485.49649
-                Squared-norm error for each equation: 3.97285208888623e-07 2.85922635097355e-07 2513742485.49649 4.26453074685661e-08
-                Best expression = ((sin(x0) * tanh(x3)) * (sin(x1) * (x2 + x3))), (((-0.032266781709202295 * x0) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((x3 + x0) * sin(x0)))
-                Best expression (original format) = x0 sin x3 tanh * x1 sin x2 x3 + * *, -0.032266781709202295 x0 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * x3 x0 + x0 sin * +
+            Best score = 3.97813222862673e-10, SNE = 2513742485.49649
+            Squared-norm error for each equation: 3.97285208888623e-07 2.85922635097355e-07 2513742485.49649 4.26453074685661e-08
+            Best expression = ((sin(x0) * tanh(x3)) * (sin(x1) * (x2 + x3))), (((-0.032266781709202295 * x0) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((x3 + x0) * sin(x0)))
+            Best expression (original format) = x0 sin x3 tanh * x1 sin x2 x3 + * *, -0.032266781709202295 x0 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * x3 x0 + x0 sin * +
+        Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = .1, r_max = 10:
+            Best score = 5.4600826939934e-08, SNE = 18314739.930574
+            Squared-norm error for each equation: 2.79966735262937e-07 1.96228318713658e-07 18314739.9305031 7.04900481627223e-05
+            Best expression = ((sin(x1) * ~(x3)) + ((x3 * 1.6238920784009843e-05) * (x0 + x2))), (((1.0000019044738082 * x3) * sin(x1)) + ((x0 * 0.25625142632088227) + sech(x2))), (((x0 * -0.055579675233324806) * (x2 + x3)) * (sin(x1) * (x0 * x0)))
+            Best expression (original format) = x1 sin x3 ~ * x3 1.6238920784009843e-05 * x0 x2 + * +, 1.0000019044738082 x3 * x1 sin * x0 0.25625142632088227 * x2 sech + +, x0 -0.055579675233324806 * x2 x3 + * x1 sin x0 x0 * * *
 
      */
     std::vector<std::vector<std::string>> SwiftHohenbergRBCs(Board& x, bool fit)
@@ -19097,71 +19103,164 @@ namespace ExampleProblems
     
     void VortexRadialProfileTest(std::pair<std::string, int>& random_seed, const char* algorithm, double time)
     {
-        double threshold = 0.1;
-        auto data = createMeshgridVectors(101, 1, {0.0001}, {10.0});
         bool read_from_file = true;
+        constexpr const char* filename = "VortexRadialProfileTestFile.txt";
         
         std::string Algorithm = algorithm;
         std::vector<std::vector<std::string>> seed_expr;
+        std::string theSeedExpr;
         std::string pert_option = "sub_tree";
         std::string simplify_mode = "total";
         std::string completeTree;
         int complete_tree = 1;
-        std::string maxDagNodes;
+        std::string theMaxDag;
         int maxDagNodes = 0;
         std::string theDepth;
         int the_depth = 7;
         std::string evalType = "dag";
-        std::string NumThreads;
+        std::string numThreads;
         int num_threads = 0;
         std::string Fit;
         int FitIt = 1;
         std::string numFitIters;
         int num_fit_iters = 5;
         std::string fitAlgorithm = "LevenbergMarquardt";
+        std::string constCacheThresh;
+        double const_cache_thresh = 10000;
+        std::string BadOps;
+        std::vector<std::string> bad_ops = {"exp", "^", "/", "asin", "arcsin", "acos", "arccos"};
+        std::string fullPrec;
+        int full_prec = 1;
+        std::string NumPoints;
+        int num_points = 101;
+        std::string theConstTokens = "default";
+        std::string nontrivialityPrefactor, constTolFactor, factor, xtol, ftol, maxsize, Threshold;
+        std::vector<int> maxsizes;
+        double threshold = 0.1;
         
+        if (read_from_file)
+        {
+            std::ifstream inObj(filename);
+            
+            std::getline(inObj, Algorithm);
+            std::getline(inObj, theSeedExpr);
+            std::getline(inObj, pert_option);
+            std::getline(inObj, simplify_mode);
+            std::getline(inObj, completeTree);
+            std::getline(inObj, theMaxDag);
+            std::getline(inObj, theDepth);
+            std::getline(inObj, evalType);
+            std::getline(inObj, numThreads);
+            std::getline(inObj, Fit);
+            std::getline(inObj, numFitIters);
+            std::getline(inObj, fitAlgorithm);
+            std::getline(inObj, constCacheThresh);
+            std::getline(inObj, BadOps);
+            std::getline(inObj, fullPrec);
+            std::getline(inObj, NumPoints);
+            std::getline(inObj, theConstTokens);
+            std::getline(inObj, nontrivialityPrefactor);
+            std::getline(inObj, constTolFactor);
+            std::getline(inObj, factor);
+            std::getline(inObj, xtol);
+            std::getline(inObj, ftol);
+            std::getline(inObj, maxsize);
+            std::getline(inObj, Threshold);
+            
+            full_prec = std::stoi(fullPrec);
+            num_threads = std::stoi(numThreads);
+            the_depth = std::stoi(theDepth);
+            complete_tree = std::stoi(completeTree);
+            maxDagNodes = std::stoi(theMaxDag);
+            FitIt = std::stoi(Fit);
+            num_fit_iters = std::stoi(numFitIters);
+            const_cache_thresh = std::stod(constCacheThresh);
+            bad_ops = split(BadOps);
+            Board::nontrivialityPrefactor = (nontrivialityPrefactor.size()) ? Stod(nontrivialityPrefactor) : Board::nontrivialityPrefactor;
+            Board::constTolFactor = (constTolFactor.size()) ? Stod(constTolFactor) : Board::constTolFactor;
+            Board::factor = (factor.size()) ? Stod(factor) : Board::factor;
+            Board::xtol = (xtol.size()) ? Stod(xtol) : Board::xtol;
+            Board::ftol = (factor.size()) ? Stod(ftol) : Board::ftol;
+            if (maxsize.size())
+            {
+                maxsizes.resize(1);
+                maxsizes[0] = std::stoi(maxsize);
+            }
+            if (theSeedExpr.size())
+            {
+                seed_expr.resize(1);
+                seed_expr[0] = split(theSeedExpr);
+            }
+            threshold = std::stod(Threshold);
+            try
+            {
+                num_points = std::stoi(NumPoints);
+            }
+            catch (std::invalid_argument& e)
+            {
+                std::cout << e.what() << '\n';
+            }
+            std::cout << "Algorithm = " << Algorithm << "\n";
+            std::cout << "theSeedExpr = " << theSeedExpr << "\n";
+            std::cout << "pert_option = " << pert_option << '\n';
+            std::cout << "simplify_mode = " << simplify_mode << '\n';
+            std::cout << "complete_tree = " << complete_tree << '\n';
+            std::cout << "maxDagNodes = " << maxDagNodes << '\n';
+            std::cout << "the_depth = " << the_depth << '\n';
+            std::cout << "evalType = " << evalType << '\n';
+            std::cout << "num_threads = " << num_threads << '\n';
+            std::cout << "FitIt = " << FitIt << '\n';
+            std::cout << "num_fit_iters = " << num_fit_iters << '\n';
+            std::cout << "fitAlgorithm = " << fitAlgorithm << '\n';
+            std::cout << "const_cache_thresh = " << const_cache_thresh << '\n';
+            std::cout << "bad_ops = " << bad_ops << '\n';
+            std::cout << "full_prec = " << full_prec << '\n';
+            std::cout << "num_points = " << num_points << '\n';
+            std::cout << "theConstTokens = " << theConstTokens << '\n';
+            std::cout << "Board::nontrivialityPrefactor = " << Board::nontrivialityPrefactor << '\n';
+            std::cout << "Board::constTolFactor = " << Board::constTolFactor << '\n';
+            std::cout << "maxsizes = " << maxsizes << '\n';
+            std::cout << "threshold = " << threshold << '\n';
+        }
+        
+        auto data = createMeshgridVectors(num_points, 1, {0.0001}, {10.0});
         
         if (random_seed.first.empty())
         {
             random_seed.first = "vortexTest.txt";
         }
-        
-        if (read_from_file)
-        {
-            
-        }
 
-        if (strcmp(algorithm, "RandomSearch") == 0)
+        if (Algorithm == "RandomSearch")
         {
             RandomSearch(VortexRadialProfile /*differential equation to solve*/,
                          3 /*number of equations in differential equation system*/,
                          data /*data used to solve differential equation*/,
-                         std::vector<int>{24} /*fixed depths of generated solution*/,
-                         "prefix" /*expression representation*/,
+                         std::vector<int>{the_depth} /*fixed depths of generated solution*/,
+                         "postfix" /*expression representation*/,
                          0 /*num_consts_diff: number of constants in differential equation*/,
-                         "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
-                         5 /*number of fit iterations*/,
+                         fitAlgorithm /*fit method if expression contains const tokens*/,
+                         num_fit_iters /*number of fit iterations*/,
                          "naive_numerical" /*method for computing the gradient*/,
                          true /*cache*/,
                          time /*time to run the algorithm in seconds*/,
-                         0 /*num threads*/,
-                         std::vector<std::string>{"default"}  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
+                         num_threads /*num threads*/,
+                         split(theConstTokens)  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
                          threshold /*threshold for which solutions cannot be constant*/,
-                         false /*`use_const_pieces`: whether or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
+                         true /*`use_const_pieces`: whether or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
                          0 /*number of data columns that constitute labels and not independent variables/features*/,
                          true /*whether or not to include ALL of the features in all of the generated expressions*/,
                          {} /*custom features that the SR-found equations are required to contain*/,
                          random_seed.first, // "vortexTest.txt" /*filename to save current best expression found (instead of outputting them to standard out*/
-                         {} /*optional max-sizes of each of the expressions in the generated solution*/,
+                         maxsizes /*optional max-sizes of each of the expressions in the generated solution*/,
                          {} /*function-vector to be added to each funtion-vector found by symbolic-regressor in each iteration; logic is user-implemented*/,
-                         "vector" /*evaluation type: can be "dag", "scalar", or "vector"*/,
-                         50 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
+                         evalType /*evaluation type: can be "dag", "scalar", or "vector"*/,
+                         1000000 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
                          false /*whether to explicitly print out the result of plugging in the best found expression into the system being solved*/,
-                         std::vector<std::string>{} /*operators to restrict in the search*/,
-                         1.2 /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
-                         "total" /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
-                         0 /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
-                         false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
+                         bad_ops /*operators to restrict in the search*/,
+                         const_cache_thresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
+                         simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
+                         maxDagNodes /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
+                         full_prec /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                          std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/);
         }
         else
@@ -19169,16 +19268,16 @@ namespace ExampleProblems
             SimulatedAnnealing(VortexRadialProfile /*differential equation to solve*/,
                 3 /*number of equations in differential equation system*/,
                 data /*data used to solve differential equation*/,
-                std::vector<int>{7} /*fixed depths of generated solution*/,
+                std::vector<int>{the_depth} /*fixed depths of generated solution*/,
                 "postfix" /*expression representation*/,
                 0/*2*/ /*num_consts_diff: number of constants in differential equation*/,
-                "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
-                5 /*number of fit iterations*/,
+                fitAlgorithm /*fit method if expression contains const tokens*/,
+                num_fit_iters /*number of fit iterations*/,
                 "naive_numerical" /*method for computing the gradient*/,
                 true /*cache*/,
                 time /*time to run the algorithm in seconds*/,
-                0 /*num threads*/,
-                std::vector<std::string>{"default"}  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
+                num_threads /*num threads*/,
+                split(theConstTokens)  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
                 threshold /*threshold for which solutions cannot be constant*/,
                 true /*whether to include or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
                 false, /*Whether to simplify the expression on every iteration (perturbation) of the seed expression vector*/
@@ -19186,27 +19285,27 @@ namespace ExampleProblems
                 true /*whether or not to include ALL of the features in all of the generated expressions*/,
                 {} /*custom features that the SR-found equations are required to contain*/,
                 random_seed.first /*filename to save current best expression found (instead of outputting them to standard out)*/,
-                {} /*optional max-sizes of each of the expressions in the generated solution*/,
+                maxsizes /*optional max-sizes of each of the expressions in the generated solution*/,
                 {} /*function-vector to be added to each funtion-vector found by symbolic-regressor in each iteration; logic is user-implemented*/,
-                "vector" /*evaluation type: can be "dag", "scalar", or "vector"*/,
+                evalType /*evaluation type: can be "dag", "scalar", or "vector"*/,
                 1000000 /*`print_and_check_fit_dict_every`: number of expressions generated before thread prints to standard out and, if `use_const_pieces == true && Board::expression_dict.size() == Board::max_expression_dict_sz`, clears `Board::expression_dict`*/,
                 false /*whether to explicitly print out the result of plugging in the best found expression into the system being solved*/,
-                std::vector<std::string>{"exp", "^", "/"} /*operators to restrict in the search*/,
-                1.2 /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
-                "total" /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
-                0 /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
-                false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
+                bad_ops /*operators to restrict in the search*/,
+                const_cache_thresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
+                simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
+                maxDagNodes /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
+                full_prec /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                 std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/,
-                {split("x0 tanh x0 ~ ~ sech sqrt sech sqrt *")} /*seed expressions*/,
-                false /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
+                seed_expr /*seed expressions*/,
+                (num_threads == 1) /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
                 random_seed.second /*value for random seed, < 0 means it will be set to RANDOM_SEED if RANDOM_SEED > 0 else with std::mt19937*/,
                 0.0 /*T_min*/,
                 0.0 /*T_max*/,
                 [](double ratio, double t_val) -> double {return 0.9;} /*Temperature update `T = std::max(T_min, r*T)`, where `r` is the return-value of this function, `ratio` is defined as `T_min / T_max`, and `t_val` is the current time, where 1 time-step = 1 applied simulated-annealing perturbation */,
                 "" /*file to save SNE values in each equation in the differential equation system; if empty, data not saved but outputted to screen*/,
-                false /*where or not to complete the trees of each sr-expression after a new best expression-vec is found*/,
-                "sub_tree" /*perturbation option: either "sub_array", "n_random", "constants_only", "constants_only_vec", "constants_only_N", or (default) "sub_tree"*/,
-                false /*whether or not to sync the current expression of each thread with the global current best*/,
+                complete_tree /*where or not to complete the trees of each sr-expression after a new best expression-vec is found*/,
+                pert_option /*perturbation option: either "sub_array", "n_random", "constants_only", "constants_only_vec", "constants_only_N", or (default) "sub_tree"*/,
+                true /*whether or not to sync the current expression of each thread with the global current best*/,
                 false /*In the case x.pieces.size() > 1, whether to perturb all expressions before checking the score or not*/);
         }
     }
@@ -19299,7 +19398,7 @@ namespace ExampleProblems
                 false /*where or not to complete the trees of each sr-expression after a new best expression-vec is found*/,
                 "sub_tree" /*perturbation option: either "sub_array", "n_random", "constants_only", "constants_only_vec", "constants_only_N", or (default) "sub_tree"*/,
                 false /*whether or not to sync the current expression of each thread with the global current best*/,
-        false /*In the case x.pieces.size() > 1, whether to perturb all expressions before checking the score or not*/);
+                false /*In the case x.pieces.size() > 1, whether to perturb all expressions before checking the score or not*/);
         }
     }
     void WildfireSpreadTSTest(std::pair<std::string, int>& random_seed, const char* algorithm, double time)
