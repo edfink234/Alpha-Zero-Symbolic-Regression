@@ -12884,11 +12884,21 @@ std::vector<std::vector<std::string>> VortexRadialProfile(Board& x, bool fit)
     std::string infty = to_string_general(DBL_MAX);
 
     /*
-     threshold = 0.004:
-         Best score = 0.999246322987979, SNE = 0.000754245469493119
-         Squared-norm error for each equation: 0.000317435671153493 0 0.000436809798339626
-         Best expression = (tanh((x0 + (0.5873816864594291 * ~(x0)))) * (sech((0.4379193892677552 * (x0 + x0))) + 0.997920372752508))
-         Best expression (original format) = x0 0.5873816864594291 x0 ~ * + tanh 0.4379193892677552 x0 x0 + * sech 0.997920372752508 + *
+     threshold = 1:
+        Best score = 0.0174161591306423, SNE = 56.4179411487223
+        Squared-norm error for each equation: 56.4179411487223 2.18184185378915e-21 7.06650375355034e-21
+        Best expression = (((~(x0) + (x0 + 1.0049496544284633)) + (sin(x0) + ~(sqrt(1.009923807926546)))) * (sech(tanh(sin(x0))) + -1.9999999903389865))
+        Best expression (original format) = x0 ~ x0 1.0049496544284633 + + x0 sin 1.009923807926546 sqrt ~ + + x0 sin tanh sech -1.9999999903389865 + *
+     threshold = 0.1:
+        Best score = 0.825755598720065, SNE = 0.211012073729826
+        Squared-norm error for each equation: 0.210628004576418 5.00595617860448e-18 0.000384069153408416
+        Best expression = (((~((-5.938231654802295 + x0)) + x0) + (sin(sin(x0)) + (1.0000000000433376 * -5.938231653257523))) * ((-0.008818935221749348 * sin((0.5698315312266491 + x0))) + (0.9999979189328486 * -0.1681690613354509)))
+        Best expression (original format) = -5.938231654802295 x0 + ~ x0 + x0 sin sin 1.0000000000433376 -5.938231653257523 * + + -0.008818935221749348 0.5698315312266491 x0 + sin * 0.9999979189328486 -0.1681690613354509 * + *
+     threshold = 0.0035:
+        Best score = 0.999820831099595, SNE = 0.000179201007652316
+        Squared-norm error for each equation: 0.000110778741770808 0 6.84222658815085e-05
+        Best expression = (sin((0.32469060938514793 * tanh((0.881205748104822 * x0)))) * (((-0.001467228885334665 * cos(x0)) + 3.1305959287516707) + (-0.2462174206503303 * sqrt(sech(x0)))))
+        Best expression (original format) = 0.32469060938514793 0.881205748104822 x0 * tanh * sin -0.001467228885334665 x0 cos * 3.1305959287516707 + -0.2462174206503303 x0 sech sqrt * + *
      */
     
     if (x.expression_type == "prefix")
@@ -15972,281 +15982,293 @@ print(eval("(((x0 * -0.055579675233324806) * (x2 + x3)) * (sin(x1) * (x0 * x0)))
     }
 }
 //x0 -> x, x1 -> y, x2 -> t
-std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fit)
+namespace TwoDAdvectionDiffusionProblems
 {
-    //Specifiy the initial condition
-    //Build the ansatz that satisfies the initial and boundary conditions exactly.
-    assert(x.expression_type == "postfix");
-    constexpr const char* PI = "3.141592653589793";
-    std::vector<std::string> ansatz = {"12.5", "-2", PI, PI, "*", "/", "1", PI, "x0", "*", "cos", "+", "*", "2", PI, PI, "*", "/", "1", PI, "x1", "*", "cos", "-", "*", "-", "exp", "*", "x2"};
-    //first add initial condition to ansatz \frac{1}{0.08}\exp\left(-\frac{2}{\pi^{2}}\left(1+\cos(\pi x)\right)-\frac{2}{\pi^{2}}\left(1-\cos(\pi y)\right)\right)
-    //then add x2 (t)
-    //then loop over x.pieces[0]: if token=="x0", push-back sin(pi*x), and if token=="x3" push_back cos(pi*x)
-    for (const std::string& i: x.pieces[0])
+    double f_const_tol = 1.0;
+    /*
+     threshold = 1, depth = 4, maxsize = 20:
+        Best score = 0.000132928612312711, SNE = 7521.83487055088
+        Squared-norm error for each equation: 7521.83487055088
+        Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13542566779556442 * (~(x3) + (x1 + 7.994536))))
+        Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
+     */
+    std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fit)
     {
-        if (i=="x0")
+        //Specifiy the initial condition
+        //Build the ansatz that satisfies the initial and boundary conditions exactly.
+        assert(x.expression_type == "postfix");
+        constexpr const char* PI = "3.141592653589793";
+        std::vector<std::string> ansatz = {"12.5", "-2", PI, PI, "*", "/", "1", PI, "x0", "*", "cos", "+", "*", "2", PI, PI, "*", "/", "1", PI, "x1", "*", "cos", "-", "*", "-", "exp", "*", "x2"};
+        std::vector<std::vector<std::string>> results;
+        std::string infty = to_string_general(DBL_MAX);
+        std::vector<int> grasp;
+        grasp.reserve(100);
+        //first add initial condition to ansatz \frac{1}{0.08}\exp\left(-\frac{2}{\pi^{2}}\left(1+\cos(\pi x)\right)-\frac{2}{\pi^{2}}\left(1-\cos(\pi y)\right)\right)
+        //then add x2 (t)
+        //then loop over x.pieces[0]: if token=="x0", push-back sin(pi*x), and if token=="x3" push_back cos(pi*x)
+        for (const std::string& i: x.pieces[0])
         {
-            //replace "x" with "sin(PI*x)"
-            //PI, "x0", "*", "sin"
-            ansatz.push_back(PI);
-            ansatz.push_back("x0");
-            ansatz.push_back("*");
-            ansatz.push_back("sin");
+            if (i=="x0")
+            {
+                //replace "x" with "sin(PI*x)"
+                //PI, "x0", "*", "sin"
+                ansatz.push_back(PI);
+                ansatz.push_back("x0");
+                ansatz.push_back("*");
+                ansatz.push_back("sin");
+            }
+            else if (i=="x1")
+            {
+                //replace "y" with "cos(PI*y)"
+                //PI, "x1", "*", "cos"
+                ansatz.push_back(PI);
+                ansatz.push_back("x1");
+                ansatz.push_back("*");
+                ansatz.push_back("cos");
+            }
+            else if (i=="x3")
+            {
+                //replace "x" with "cos(PI*x)"
+                //PI, "x0", "*", "cos"
+                ansatz.push_back(PI);
+                ansatz.push_back("x0");
+                ansatz.push_back("*");
+                ansatz.push_back("cos");
+            }
+            else
+            {
+                ansatz.push_back(i);
+            }
         }
-        else if (i=="x1")
+        ansatz.push_back("*");
+        ansatz.push_back("+");
+        //TODO: put this function in a namespace, and loop over x0, x1, x2 and check nontriviality here instead of in fitFunctionToData(...)
+        for (const std::string& i: Board::__input_vars) //loop over each variable in f_assembled
         {
-            //replace "y" with "cos(PI*y)"
-            //PI, "x1", "*", "cos"
-            ansatz.push_back(PI);
-            ansatz.push_back("x1");
-            ansatz.push_back("*");
-            ansatz.push_back("cos");
+            if (f_const_tol > 0 && (i != "x3"))
+            {
+                if (x.expression_type == "prefix")
+                {
+                    x.derivePrefix(0, ansatz.size() - 1, i, ansatz, grasp);
+                }
+                else //postfix
+                {
+                    x.derivePostfix(0, ansatz.size() - 1, i, ansatz, grasp);
+                }
+                if (isZero(x.expression_evaluator(x.params, x.derivat), f_const_tol)) //Ignore the trivial solution (N-d functions)!
+                {
+                    results = std::vector<std::vector<std::string>>{std::vector<std::string>{infty}};
+                    return results;
+                }
+            }
         }
-        else if (i=="x3")
+        
+        std::vector<std::string> result;
+        result.reserve(100);
+        std::vector<std::string> temp;
+        temp.reserve(50);
+        std::string kappa = "1";
+        if (x.expression_type == "prefix")
         {
-            //replace "x" with "cos(PI*x)"
-            //PI, "x0", "*", "cos"
-            ansatz.push_back(PI);
-            ansatz.push_back("x0");
-            ansatz.push_back("*");
-            ansatz.push_back("cos");
+            //- + T_t * - 1 * y y T_x * kappa + T_{xx} T_{yy}
+            result.push_back("-"); //-
+            result.push_back("+"); //+
+            x.derivePrefix(0, ansatz.size()-1, "x2", ansatz, grasp);
+            for (const std::string& i: x.derivat) //T_t
+            {
+                result.push_back(i);
+            }
+            result.push_back("*");
+            result.push_back("-");
+            result.push_back("1");
+            result.push_back("*");
+            result.push_back("x1");
+            result.push_back("x1");
+            x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
+            for (const std::string& i: x.derivat) //T_x
+            {
+                result.push_back(i);
+            }
+            result.push_back("*"); //*
+            result.push_back(kappa); //kappa
+            result.push_back("+"); //+
+            x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
+            temp = x.derivat;
+            x.derivePrefix(0, temp.size()-1, "x0", temp, grasp);
+            for (const std::string& i: x.derivat) //T_xx
+            {
+                result.push_back(i);
+            }
+            x.derivePrefix(0, ansatz.size()-1, "x1", ansatz, grasp);
+            temp = x.derivat;
+            x.derivePrefix(0, temp.size()-1, "x1", temp, grasp);
+            for (const std::string& i: x.derivat) //T_yy
+            {
+                result.push_back(i);
+            }
         }
-        else
+        else if (x.expression_type == "postfix")
         {
-            ansatz.push_back(i);
+            //T_t 1 y y * - T_x * + kappa T_{xx} T_{yy} + * -
+            x.derivePostfix(0, ansatz.size()-1, "x2", ansatz, grasp);
+            for (const std::string& i: x.derivat) //T_t
+            {
+                result.push_back(i);
+            }
+            result.push_back("1");
+            result.push_back("x1");
+            result.push_back("x1");
+            result.push_back("*");
+            result.push_back("-");
+            x.derivePostfix(0, ansatz.size()-1, "x0", ansatz, grasp);
+            temp = x.derivat;
+            for (const std::string& i: x.derivat) //T_x
+            {
+                result.push_back(i);
+            }
+            result.push_back("*");
+            result.push_back("+"); //+
+            result.push_back(kappa); //kappa
+            x.derivePostfix(0, temp.size()-1, "x0", temp, grasp);
+            for (const std::string& i: x.derivat) //T_xx
+            {
+                result.push_back(i);
+            }
+
+            x.derivePostfix(0, ansatz.size()-1, "x1", ansatz, grasp);
+            temp = x.derivat;
+            x.derivePostfix(0, temp.size()-1, "x1", temp, grasp);
+            for (const std::string& i: x.derivat) //T_yy
+            {
+                result.push_back(i);
+            }
+            result.push_back("+"); //+
+            result.push_back("*"); //*
+            result.push_back("-"); //-
         }
+        results.push_back(result);
+        return results;
     }
-    ansatz.push_back("*");
-    ansatz.push_back("+");
-    //TODO: put this function in a namespace, and loop over x0, x1, x2 and check nontriviality here instead of in fitFunctionToData(...)
-//    for (const std::string& i: Board::__input_vars) //loop over each variable in f_assembled
-//    {
-//        if (f_const_tol > 0)
-//        {
-//            if (x.expression_type == "prefix")
-//            {
-//                x.derivePrefix(0, f_assembled.size() - 1, i, f_assembled, grasp);
-//            }
-//            else //postfix
-//            {
-//                x.derivePostfix(0, f_assembled.size() - 1, i, f_assembled, grasp);
-//            }
-//            if (isZero(x.expression_evaluator(x.params, x.derivat), f_const_tol)) //Ignore the trivial solution (N-d functions)!
-//            {
-//                results = std::vector<std::vector<std::string>>{std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}, std::vector<std::string>{infty}};
-//                return results;
-//            }
-//        }
-//    }
-    
-    std::vector<std::vector<std::string>> results;
-    std::vector<std::string> result;
-    result.reserve(100);
-    std::vector<int> grasp;
-    grasp.reserve(100);
-    std::vector<std::string> temp;
-    temp.reserve(50);
-    std::string kappa = "1";
-    if (x.expression_type == "prefix")
+
+    //x0 -> x, x1 -> y, x2 -> t
+    std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_2(Board& x, bool fit)
     {
-        //- + T_t * - 1 * y y T_x * kappa + T_{xx} T_{yy}
-        result.push_back("-"); //-
-        result.push_back("+"); //+
-        x.derivePrefix(0, ansatz.size()-1, "x2", ansatz, grasp);
-        for (const std::string& i: x.derivat) //T_t
+        std::vector<std::vector<std::string>> results;
+        std::vector<std::string> result;
+        result.reserve(100);
+        std::vector<int> grasp;
+        grasp.reserve(100);
+        std::vector<std::string> temp;
+        temp.reserve(50);
+        std::string kappa = "const0";
+        if (x.expression_type == "prefix")
         {
-            result.push_back(i);
+            //- + + T_t * sin * 4 y T_x * cos * 4 x T_y * kappa + T_{xx} T_{yy}
+            result.push_back("-"); //-
+            result.push_back("+"); //+
+            result.push_back("+"); //+
+
+            x.derivePrefix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
+            for (const std::string& i: x.derivat) //T_t
+            {
+                result.push_back(i);
+            }
+            result.push_back("*");
+            result.push_back("sin");
+            result.push_back("*");
+            result.push_back("4");
+            result.push_back("x1");
+
+            x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+            for (const std::string& i: x.derivat) //T_x
+            {
+                result.push_back(i);
+            }
+
+            result.push_back("*");
+            result.push_back("cos");
+            result.push_back("*");
+            result.push_back("4");
+            result.push_back("x0");
+
+            x.derivePrefix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+            for (const std::string& i: x.derivat) //T_y
+            {
+                result.push_back(i);
+            }
+
+            result.push_back("*"); //*
+            result.push_back(kappa); //kappa
+            result.push_back("+"); //+
+            x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+            temp = x.derivat;
+            x.derivePrefix(0, temp.size()-1, "x0", temp, grasp);
+            for (const std::string& i: x.derivat) //T_xx
+            {
+                result.push_back(i);
+            }
+
+            x.derivePrefix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+            temp = x.derivat;
+            x.derivePrefix(0, temp.size()-1, "x1", temp, grasp);
+            for (const std::string& i: x.derivat) //T_yy
+            {
+                result.push_back(i);
+            }
+
         }
-        result.push_back("*");
-        result.push_back("-");
-        result.push_back("1");
-        result.push_back("*");
-        result.push_back("x1");
-        result.push_back("x1");
-        x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
-        for (const std::string& i: x.derivat) //T_x
+        else if (x.expression_type == "postfix")
         {
-            result.push_back(i);
+            //T_t 4 y * sin T_x * + 4 x * cos T_y * + kappa T_{xx} T_{yy} + * -
+            x.derivePostfix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
+            for (const std::string& i: x.derivat) //T_t
+            {
+                result.push_back(i);
+            }
+            result.push_back("4");
+            result.push_back("x1");
+            result.push_back("*");
+            result.push_back("sin");
+            x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp); //derivat will store first derivative of temp wrt x
+            for (const std::string& i: x.derivat) //T_x
+            {
+                result.push_back(i);
+            }
+            result.push_back("*"); //*
+            result.push_back("+"); //+
+            result.push_back("4");
+            result.push_back("x0");
+            result.push_back("*");
+            result.push_back("cos");
+            x.derivePostfix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+            for (const std::string& i: x.derivat) //T_y
+            {
+                result.push_back(i);
+            }
+            result.push_back("*"); //*
+            result.push_back("+"); //+
+            result.push_back(kappa); //kappa
+            x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
+            temp = x.derivat;
+            x.derivePostfix(0, temp.size()-1, "x0", temp, grasp);
+            for (const std::string& i: x.derivat) //T_xx
+            {
+                result.push_back(i);
+            }
+            x.derivePostfix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
+            temp = x.derivat;
+            x.derivePostfix(0, temp.size()-1, "x1", temp, grasp);
+            for (const std::string& i: x.derivat) //T_yy
+            {
+                result.push_back(i);
+            }
+            result.push_back("+"); //+
+            result.push_back("*"); //*
+            result.push_back("-"); //-
         }
-        result.push_back("*"); //*
-        result.push_back(kappa); //kappa
-        result.push_back("+"); //+
-        x.derivePrefix(0, ansatz.size()-1, "x0", ansatz, grasp);
-        temp = x.derivat;
-        x.derivePrefix(0, temp.size()-1, "x0", temp, grasp);
-        for (const std::string& i: x.derivat) //T_xx
-        {
-            result.push_back(i);
-        }
-        x.derivePrefix(0, ansatz.size()-1, "x1", ansatz, grasp);
-        temp = x.derivat;
-        x.derivePrefix(0, temp.size()-1, "x1", temp, grasp);
-        for (const std::string& i: x.derivat) //T_yy
-        {
-            result.push_back(i);
-        }
+        results.push_back(result);
+        return results;
     }
-    else if (x.expression_type == "postfix")
-    {
-        //T_t 1 y y * - T_x * + kappa T_{xx} T_{yy} + * -
-        x.derivePostfix(0, ansatz.size()-1, "x2", ansatz, grasp);
-        for (const std::string& i: x.derivat) //T_t
-        {
-            result.push_back(i);
-        }
-        result.push_back("1");
-        result.push_back("x1");
-        result.push_back("x1");
-        result.push_back("*");
-        result.push_back("-");
-        x.derivePostfix(0, ansatz.size()-1, "x0", ansatz, grasp);
-        temp = x.derivat;
-        for (const std::string& i: x.derivat) //T_x
-        {
-            result.push_back(i);
-        }
-        result.push_back("*");
-        result.push_back("+"); //+
-        result.push_back(kappa); //kappa
-        x.derivePostfix(0, temp.size()-1, "x0", temp, grasp);
-        for (const std::string& i: x.derivat) //T_xx
-        {
-            result.push_back(i);
-        }
-
-        x.derivePostfix(0, ansatz.size()-1, "x1", ansatz, grasp);
-        temp = x.derivat;
-        x.derivePostfix(0, temp.size()-1, "x1", temp, grasp);
-        for (const std::string& i: x.derivat) //T_yy
-        {
-            result.push_back(i);
-        }
-        result.push_back("+"); //+
-        result.push_back("*"); //*
-        result.push_back("-"); //-
-    }
-    results.push_back(result);
-    return results;
-}
-
-//x0 -> x, x1 -> y, x2 -> t
-std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_2(Board& x, bool fit)
-{
-    std::vector<std::vector<std::string>> results;
-    std::vector<std::string> result;
-    result.reserve(100);
-    std::vector<int> grasp;
-    grasp.reserve(100);
-    std::vector<std::string> temp;
-    temp.reserve(50);
-    std::string kappa = "const0";
-    if (x.expression_type == "prefix")
-    {
-        //- + + T_t * sin * 4 y T_x * cos * 4 x T_y * kappa + T_{xx} T_{yy}
-        result.push_back("-"); //-
-        result.push_back("+"); //+
-        result.push_back("+"); //+
-
-        x.derivePrefix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
-        for (const std::string& i: x.derivat) //T_t
-        {
-            result.push_back(i);
-        }
-        result.push_back("*");
-        result.push_back("sin");
-        result.push_back("*");
-        result.push_back("4");
-        result.push_back("x1");
-
-        x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
-        for (const std::string& i: x.derivat) //T_x
-        {
-            result.push_back(i);
-        }
-
-        result.push_back("*");
-        result.push_back("cos");
-        result.push_back("*");
-        result.push_back("4");
-        result.push_back("x0");
-
-        x.derivePrefix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
-        for (const std::string& i: x.derivat) //T_y
-        {
-            result.push_back(i);
-        }
-
-        result.push_back("*"); //*
-        result.push_back(kappa); //kappa
-        result.push_back("+"); //+
-        x.derivePrefix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
-        temp = x.derivat;
-        x.derivePrefix(0, temp.size()-1, "x0", temp, grasp);
-        for (const std::string& i: x.derivat) //T_xx
-        {
-            result.push_back(i);
-        }
-
-        x.derivePrefix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
-        temp = x.derivat;
-        x.derivePrefix(0, temp.size()-1, "x1", temp, grasp);
-        for (const std::string& i: x.derivat) //T_yy
-        {
-            result.push_back(i);
-        }
-
-    }
-    else if (x.expression_type == "postfix")
-    {
-        //T_t 4 y * sin T_x * + 4 x * cos T_y * + kappa T_{xx} T_{yy} + * -
-        x.derivePostfix(0, x.pieces[0].size()-1, "x2", x.pieces[0], grasp);
-        for (const std::string& i: x.derivat) //T_t
-        {
-            result.push_back(i);
-        }
-        result.push_back("4");
-        result.push_back("x1");
-        result.push_back("*");
-        result.push_back("sin");
-        x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp); //derivat will store first derivative of temp wrt x
-        for (const std::string& i: x.derivat) //T_x
-        {
-            result.push_back(i);
-        }
-        result.push_back("*"); //*
-        result.push_back("+"); //+
-        result.push_back("4");
-        result.push_back("x0");
-        result.push_back("*");
-        result.push_back("cos");
-        x.derivePostfix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
-        for (const std::string& i: x.derivat) //T_y
-        {
-            result.push_back(i);
-        }
-        result.push_back("*"); //*
-        result.push_back("+"); //+
-        result.push_back(kappa); //kappa
-        x.derivePostfix(0, x.pieces[0].size()-1, "x0", x.pieces[0], grasp);
-        temp = x.derivat;
-        x.derivePostfix(0, temp.size()-1, "x0", temp, grasp);
-        for (const std::string& i: x.derivat) //T_xx
-        {
-            result.push_back(i);
-        }
-        x.derivePostfix(0, x.pieces[0].size()-1, "x1", x.pieces[0], grasp);
-        temp = x.derivat;
-        x.derivePostfix(0, temp.size()-1, "x1", temp, grasp);
-        for (const std::string& i: x.derivat) //T_yy
-        {
-            result.push_back(i);
-        }
-        result.push_back("+"); //+
-        result.push_back("*"); //*
-        result.push_back("-"); //-
-    }
-    results.push_back(result);
-    return results;
 }
 
 //x0 -> x, x1 -> y, x2 -> t
@@ -17556,10 +17578,10 @@ namespace ExampleProblems
 {
     void TwoDAdvectionDiffusionTest(std::pair<std::string, int>& random_seed, const char* algorithm, double time)
     {
-        double threshold = 1.;
-        constexpr double PI = 3.141592653589793;
+        TwoDAdvectionDiffusionProblems::f_const_tol = 1.;
+//        constexpr double PI = 3.141592653589793;
         std::vector<std::string> bad_ops = {"exp", "ln", "log", "^", "/", "arcsin", "asin", "acos", "arccos", "sqrt"};
-        constexpr int num_diff_eqns = 1;
+//        constexpr int num_diff_eqns = 1;
        
         constexpr bool read_from_file = true;
         constexpr const char* filename = "TwoDAdvectionDiffusionTestFile.txt";
@@ -17572,11 +17594,10 @@ namespace ExampleProblems
         unsigned int num_threads = 0;
         std::string numThreads, theDepth, theCompleteTree, theMaxDag, theFit, theNumFitIters, theFitType = "RandomJitter", theBadOps, Algorithm = algorithm, theFullPrec;
         std::string theSeedExpr = "";
-        std::vector<std::vector<std::string>> theSeedExprs(1);
+        std::vector<std::vector<std::string>> theSeedExprs;
         std::string theConstCacheThresh;
         int NumPoints = 18;
         std::string theNumPoints;
-        bool linspace_spaced = true;
         std::string theConstTokens = "default";
         std::vector<int> maxsizes(1);
         std::string nontrivialityPrefactor, constTolFactor, factor, xtol, ftol, maxsize, Threshold;
@@ -17610,6 +17631,7 @@ namespace ExampleProblems
             std::getline(inObj, maxsize);
             std::getline(inObj, Threshold);
             
+            NumPoints = std::stoi(theNumPoints);
             fullPrec = std::stoi(theFullPrec);
             num_threads = std::stoi(numThreads);
             depth[0] = std::stoi(theDepth);
@@ -17625,11 +17647,18 @@ namespace ExampleProblems
             Board::xtol = (xtol.size()) ? Stod(xtol) : Board::xtol;
             Board::ftol = (factor.size()) ? Stod(ftol) : Board::ftol;
             maxsizes[0] = std::stoi(maxsize);
-            threshold = std::stod(Threshold);
-            theSeedExprs[0] = split(theSeedExpr);
+            TwoDAdvectionDiffusionProblems::f_const_tol = std::stod(Threshold);
+            if (theSeedExpr.size())
+            {
+                theSeedExprs.resize(1);
+                theSeedExprs[0] = split(theSeedExpr);
+            }
 
             std::cout << "Algorithm = " << Algorithm << "\n";
-            std::cout << "theSeedExpr = " << theSeedExprs[0] << "\n";
+            if (theSeedExpr.size())
+            {
+                std::cout << "theSeedExpr = " << theSeedExprs[0] << "\n";
+            }
             std::cout << "pert_mode = " << pert_mode << '\n';
             std::cout << "simplify_mode = " << simplify_mode << '\n';
             std::cout << "completeTree = " << completeTree << '\n';
@@ -17647,7 +17676,7 @@ namespace ExampleProblems
             std::cout << "Board::nontrivialityPrefactor = " << Board::nontrivialityPrefactor << '\n';
             std::cout << "Board::constTolFactor = " << Board::constTolFactor << '\n';
             std::cout << "maxsizes = " << maxsizes << '\n';
-            std::cout << "threshold = " << maxsizes << '\n';
+            std::cout << "TwoDAdvectionDiffusionProblems::threshold = " << TwoDAdvectionDiffusionProblems::f_const_tol << '\n';
         }
         //x0 is x, x1 is y, x2 is t, and x3 is x again.
 //        data.col(1) = (data.col(1)*PI).array().sin(); //sin(pi*x)
@@ -17656,7 +17685,7 @@ namespace ExampleProblems
 //        data.col(4) = (1./.08)*((-2./(PI*PI))*((1.+data.col(2).array()) + (1.-data.col(3).array()))).exp();
         auto data = createSobolMesh(NumPoints, 4, {0.0, -1, 0.0, 0.0}, {2., 1., 20.0, 2.});
 
-        std::cout << "data = " << data << '\n'; exit(1);
+        std::cout << "data = " << data << '\n'; //exit(1);
         if (random_seed.first.empty())
         {
             random_seed.first = "TwoDAdvectionDiffusionTest.txt";
@@ -17664,21 +17693,21 @@ namespace ExampleProblems
 
         if (strcmp(algorithm, "RandomSearch") == 0)
         {
-            RandomSearch(TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
+            RandomSearch(TwoDAdvectionDiffusionProblems::TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
                          1 /*number of equations in differential equation system*/,
                          data /*data used to solve differential equation*/,
                          depth /*fixed depths of generated solution*/,
                          "postfix" /*expression representation*/,
                          0 /*num_consts_diff: number of constants in differential equation*/,
-                         "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
+                         theFitType /*fit method if expression contains const tokens*/,
                          fitIters /*number of fit iterations*/,
                          "naive_numerical" /*method for computing the gradient*/,
                          true /*cache*/,
                          time /*time to run the algorithm in seconds*/,
-                         0 /*num threads*/,
-                         std::vector<std::string>{"default"}  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
-                         threshold /*threshold for which solutions cannot be constant*/,
-                         false /*`use_const_pieces`: whether or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
+                         num_threads /*num threads*/,
+                         split(theConstTokens)  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
+                         0.0 /*threshold for which solutions cannot be constant*/,
+                         fit /*`use_const_pieces`: whether or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
                          0 /*number of data columns that constitute labels and not independent variables/features*/,
                          true /*whether or not to include ALL of the features in all of the generated expressions*/,
                          {} /*custom features that the SR-found equations are required to contain*/,
@@ -17692,26 +17721,26 @@ namespace ExampleProblems
                          ConstCacheThresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
                          simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
                          max_dag /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
-                         false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
+                         fullPrec /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                          std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/);
         }
         else
         {
-            SimulatedAnnealing(TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
+            SimulatedAnnealing(TwoDAdvectionDiffusionProblems::TwoDAdvectionDiffusion_1 /*differential equation to solve*/,
                 1 /*number of equations in differential equation system*/,
                 data /*data used to solve differential equation*/,
                 depth /*fixed depths of generated solution*/,
                 "postfix" /*expression representation*/,
                 0/*2*/ /*num_consts_diff: number of constants in differential equation*/,
-                "LevenbergMarquardt" /*fit method if expression contains const tokens*/,
-                5 /*number of fit iterations*/,
+                theFitType /*fit method if expression contains const tokens*/,
+                fitIters /*number of fit iterations*/,
                 "naive_numerical" /*method for computing the gradient*/,
                 true /*cache*/,
                 time /*time to run the algorithm in seconds*/,
-                0 /*num threads*/,
-                std::vector<std::string>{"default"}  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
-                threshold /*threshold for which solutions cannot be constant*/,
-                true /*whether to include or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
+                num_threads /*num threads*/,
+                split(theConstTokens)  /*`const_tokens`: numerical constants to include, std::vector<std::string>{"default"} includes const tokens {0, 1, 2, 4, min(feature_i), max(feature_i)}*/,
+                0.0 /*threshold for which solutions cannot be constant*/,
+                fit /*whether to include or not to include constant tokens in the generated expressions, independent of the num_consts_diff tokens in the differential equation you are trying to solve*/,
                 false, /*Whether to simplify the expression on every iteration (perturbation) of the seed expression vector*/
                 0 /*number of data columns that constitute labels and not independent variables/features*/,
                 true /*whether or not to include ALL of the features in all of the generated expressions*/,
@@ -17726,10 +17755,10 @@ namespace ExampleProblems
                 ConstCacheThresh /*`constCacheThresh`: if `use_const_pieces==true`, only cache fitted constants for expressions with error <= constCacheThresh * global-min-error */,
                 simplify_mode /*simplifyMode: "total": most algebraic simplification more comprehensively, "fast": less simplifications, "none": no simplifications */,
                 max_dag /*max_subexpr_cache_nodes: the max number of evaluated sub-expressions to cache; only used if the evaulation type is "dag"*/,
-                false /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
+                fullPrec /*fullPrec: whether to write output to full precision, i.e., std::numeric_limits<double>::digits10 */,
                 std::vector<std::string>{} /*custom_unaries: logic must be implemented in the std::vector<std::vector<std::string>> differential equation the user passes in*/,
                 theSeedExprs /*seed expressions*/,
-                false /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
+                (num_threads == 1) /*whether to exit right after computing the score for the seed epxression (default `false`)*/,
                 random_seed.second /*value for random seed, < 0 means it will be set to RANDOM_SEED if RANDOM_SEED > 0 else with std::mt19937*/,
                 0.0 /*T_min*/,
                 0.0 /*T_max*/,
@@ -20116,7 +20145,7 @@ int main(int argc, char *argv[])
 
     }
     
-    ProblemOption choice = ProblemOption::VortexRadialProfile;
+    ProblemOption choice = ProblemOption::AdvectionDiffusion;
     switch (choice)
     {
         case ProblemOption::BrightSolitonControlPDE:

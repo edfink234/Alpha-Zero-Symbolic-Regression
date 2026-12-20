@@ -1,0 +1,24 @@
+SimulatedAnnealing
+x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
+4_sub_tree
+total
+1
+1000
+4
+dag
+1
+0
+5
+RandomJitter
+10000000000
+exp - ln log / ^ arcsin asin acos arccos
+1
+100
+7.994536
+.001
+1
+1000
+1e-5
+1e-5
+20
+1
