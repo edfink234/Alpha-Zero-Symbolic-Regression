@@ -8,6 +8,7 @@ from math import pi
 import matplotlib.pyplot as plt
 from warnings import filterwarnings
 from sympy.utilities.autowrap import ufuncify
+from time import time
 
 filterwarnings('ignore')
 
@@ -301,7 +302,8 @@ elif mu_equals_nu:
             (((0.148475282221305 * theta) - (sin(theta) * (1.0000132758892615 * sin(r)))) - 0.0922858190550785)
 else:
     f = [\
-         0.0458681047812681*r*sin(1.83655262875572*r)*sin(tanh(mu)) + (49.544698162166 - 18.6902444543227*mu)*(0.195870814803681*mu*nu + 1.88577663800403*nu + 0.000409231205202852) + (0.00236655123170145*nu - 0.713526969318837)*(-0.165532751254607*nu - 0.117027010143442*sech(r) + 3.5850015290037)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57811844158534) - 0.803239861860498*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + sech(mu) + 9.52101806405529) + (-7.25550417367005*nu*(-mu - 9.6175651258302)*(mu - 2.65102198105384) + tanh((mu - 31.5271687214139)*sech(nu)))*(-1.51120203929791e-6*nu*(mu - 11.1278689469132) - 0.00137279748418124*sech(nu) + 0.504783188229183) + 0.112579193587659*sin(r*sin(tanh(0.630950373076642*r + 2.04353573584371e-5))*sech(tanh(tanh(tanh(mu))))) + sech((0.329247344664438*mu + 1.08245985893031*nu - 3.39741587551312)*(0.00787678685370564*r*sin(r) + 1.03392948384204e-5*r + 0.0583414912755357*sech(r**2) + 0.507741265674475))
+         0.0458681047812681*r*sin(1.83655262875572*r)*sin(tanh(mu)) + (49.544698162166 - 18.6902444543227*mu)*(0.195870814803681*mu*nu + 1.88577663800403*nu + 0.000409231205202852) + (0.00236655123170145*nu - 0.713526969318837)*(-0.165532751254607*nu - 0.117027010143442*sech(r) + 3.5850015290037)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57811844158534) - 0.803239861860498*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + sech(mu) + 9.52101806405529) + (-7.25550417367005*nu*(-mu - 9.6175651258302)*(mu - 2.65102198105384) + tanh((mu - 31.5271687214139)*sech(nu)))*(-1.51120203929791e-6*nu*(mu - 11.1278689469132) - 0.00137279748418124*sech(nu) + 0.504783188229183) + 0.112579193587659*sin(r*sin(tanh(0.630950373076642*r + 2.04353573584371e-5))*sech(tanh(tanh(tanh(mu))))) + sech((0.329247344664438*mu + 1.08245985893031*nu - 3.39741587551312)*(0.00787678685370564*r*sin(r) + 1.03392948384204e-5*r + 0.0583414912755357*sech(r**2) + 0.507741265674475)),
+         mu/mu
          ][0]
 
 #
@@ -429,7 +431,7 @@ if not GENERIC and not COMPUTE_INIT_NUMERIC_ONLY:
 
 #ROOT-FINDING#
 ##############
-
+start=time()
 # Build grids (overwrite any previous r_vals/theta_vals for the solver part)
 N = 50
 Nr = N
@@ -492,7 +494,7 @@ def laplacian_polar(F):
     return Frr + inv_r*Fr + inv_r2*Ftt
 
 # --- Residual operator R(U) flattened -> cost function ---
-def residual_vec(x):
+def residual_vec(x, mu, nu):
     U = x.reshape(Nr, Nth)
     Lu  = laplacian_polar(U)
     L2u = laplacian_polar(Lu)  # Δ(ΔU)
@@ -500,12 +502,20 @@ def residual_vec(x):
     return R.ravel()
 
 # Initial seed: use your field f(r,theta) (NOT the residual) on the new grid
-f_func = lambdify((r, theta), f, modules=[{"sech": sech_stable}, "numpy"])
-U0 = f_func(r_vals, theta_vals)
+mu_val, nu_val = 2.51, 2.51
+f_func = lambdify((r, theta, mu, nu), f, modules=[{"sech": sech_stable}, "numpy"])
+U0 = np.asarray(
+    f_func(r_vals, theta_vals, mu_val, nu_val),
+    dtype=float,
+)
+
+# Converts scalar/parameter-only expressions into a full grid.
+U0 = np.broadcast_to(U0, r_vals.shape).copy()
+
 x0 = U0.ravel().copy()
 
 # Sanity checks before solving
-R0 = residual_vec(x0)
+R0 = residual_vec(x0, mu=mu_val, nu=nu_val)
 print(f"Grid checks: dr={dr}, dth={dth}, r_min={r_vec.min()}, r_max={r_vec.max()}")
 print("Any nonfinite in U0? ", np.any(~np.isfinite(U0)))
 print("Any nonfinite in R0? ", np.any(~np.isfinite(R0)))
@@ -518,13 +528,13 @@ tolerance = 1e-6
 # Solve the nonlinear system on the grid
 res = least_squares(
     residual_vec, x0,
-    method='trf',
+    method='lm',
     ftol=tolerance, xtol=tolerance, gtol=tolerance,
-    max_nfev=100, verbose=2
+    max_nfev=None, verbose=2, args = (mu_val, nu_val)
 )
 
 x_star = res.x
-R_star = residual_vec(x_star)
+R_star = residual_vec(x_star, mu=mu_val, nu=nu_val)
 final_sq_norm = float(np.dot(R_star, R_star))
 
 print("\n=== Swift–Hohenberg field solve (grid) ===")
@@ -563,3 +573,95 @@ fig.colorbar(surf, shrink=0.5, aspect=10, label="f(r, θ)")
 ax.view_init(elev=35, azim=235)
 plt.tight_layout()
 plt.savefig(f"LeastSquaresSeededBySRSolve{'Periodic' if PERIODIC_IN_THETA else 'NonPeriodic'}.pdf")
+
+# 2D polar-domain plot
+fig2, ax2 = plt.subplots(figsize=(9, 8))
+
+z_abs_max = np.nanmax(np.abs(Z))
+
+mesh = ax2.pcolormesh(
+    X,
+    Y,
+    Z,
+    shading="auto",
+    cmap="RdBu_r",
+    vmin=-z_abs_max,
+    vmax=z_abs_max,
+)
+
+ax2.set_aspect("equal")
+ax2.set_xlabel("x")
+ax2.set_ylabel("y")
+ax2.set_title("Swift–Hohenberg 2D Solution (U★)")
+fig2.colorbar(mesh, ax=ax2, label="f(r, θ)")
+
+fig2.tight_layout()
+fig2.savefig(
+    f"LeastSquaresSeededBySRSolve"
+    f"{'Periodic' if PERIODIC_IN_THETA else 'NonPeriodic'}_2D.pdf",
+    bbox_inches="tight",
+)
+from os import system
+system("open LeastSquaresSeededBySRSolve*")
+
+# Discovered symbolic-regression champion
+Z0 = U0.T
+
+fig0, ax0 = plt.subplots(figsize=(9, 8))
+
+z0_abs_max = np.nanmax(np.abs(Z0))
+if z0_abs_max == 0:
+    z0_abs_max = 1.0  # avoids vmin == vmax for f = 0
+
+mesh0 = ax0.pcolormesh(
+    X,
+    Y,
+    Z0,
+    shading="auto",
+    cmap="RdBu_r",
+    vmin=-z0_abs_max,
+    vmax=z0_abs_max,
+)
+
+ax0.set_aspect("equal")
+ax0.set_xlabel("x")
+ax0.set_ylabel("y")
+ax0.set_title(
+    rf"Discovered SR champion: $\mu={mu_val}$, $\nu={nu_val}$"
+)
+fig0.colorbar(mesh0, ax=ax0, label=r"$f(r,\theta;\mu,\nu)$")
+
+fig0.tight_layout()
+fig0.savefig(
+    f"SRChampion_mu{mu_val}_nu{nu_val}_2D.pdf",
+    bbox_inches="tight",
+)
+
+fig1 = plt.figure(figsize=(10, 8))
+ax1 = fig1.add_subplot(111, projection="3d")
+
+surf1 = ax1.plot_surface(
+    X,
+    Y,
+    Z0,
+    cmap="viridis",
+    edgecolor="none",
+    alpha=0.9,
+)
+
+ax1.set_xlabel("x")
+ax1.set_ylabel("y")
+ax1.set_zlabel(r"$f(r,\theta;\mu,\nu)$")
+ax1.set_title(
+    rf"Discovered SR champion: $\mu={mu_val}$, $\nu={nu_val}$"
+)
+ax1.view_init(elev=35, azim=235)
+
+fig1.colorbar(surf1, ax=ax1, shrink=0.5, aspect=10)
+fig1.tight_layout()
+fig1.savefig(
+    f"SRChampion_mu{mu_val}_nu{nu_val}_3D.pdf",
+    bbox_inches="tight",
+)
+system("open SRChampion_mu*")
+print(f"time taken = {time() - start}")
