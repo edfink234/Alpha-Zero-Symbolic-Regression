@@ -1,12 +1,12 @@
 SimulatedAnnealing
--6.677122828190723 x0 + x0 0.03818295962257914 * * 0.0029356735005155554 * tanh 0.023840635457381736 1 sech tanh x0 sin ~ * * +
+0.32469060938514793 0.881205748104822 x0 * tanh * sin -0.001467228885334665 x0 cos * 3.1305959287516707 + -0.2462174206503303 x0 sech sqrt * + *
 2_sub_tree
 total
 1
 1000
 5
 dag
-0
+1
 1
 50
 LevenbergMarquardt
@@ -21,4 +21,4 @@ exp - ln log / ^ arcsin asin acos arccos
 1e-5
 1e-5
 20
-.0035
+.0001
