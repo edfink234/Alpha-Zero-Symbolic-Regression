@@ -232,7 +232,7 @@ theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 round_floats = lambda expr, ndigits: expr.xreplace({f: Float(round(float(f), ndigits)) for f in expr.atoms(Float)})
 f_per_idx = 2
 mu_equals_nu = False
-sh_mu_nu_rbcs = True
+sh_mu_nu_rbcs = False
 mu, nu = (1, 1) if mu_equals_nu else symbols('mu nu', real = True)
 f_eqn, r, theta = symbols('f r theta')
 f = None
@@ -900,7 +900,7 @@ if makeCalendar:
     mse_grid, avg_mse = save_calendar_mse_heatmap(n_param=5)
     exit()
 
-def plot_one(mu0=None, nu0=None):
+def plot_one(mu0=None, nu0=None, zmax_override=None):
     global mean_squared_error, r_vals, theta_vals
     mse = 0
     if mu_equals_nu:
@@ -1012,7 +1012,11 @@ def plot_one(mu0=None, nu0=None):
             raise ValueError("Z contains no finite values")
 
         # Robust dynamic range; use np.max(...) instead if no clipping is desired.
-        zmax = np.percentile(np.abs(finite_Z), 99.5)
+        zmax = (
+            np.percentile(np.abs(finite_Z), 99.5)
+            if zmax_override is None
+            else zmax_override
+        )
         zmax = max(float(zmax), np.finfo(float).eps)
 
         vmin, vmax = -zmax, zmax
@@ -1026,9 +1030,9 @@ def plot_one(mu0=None, nu0=None):
 
         pcolormesh = 1
         plot = ax.pcolormesh(
-            X,
-            Y,
-            Z,
+            Xc,
+            Yc,
+            Zc,
             cmap="RdBu_r",  # better for a signed field; viridis also works
             vmin=vmin,
             vmax=vmax,
@@ -1160,12 +1164,83 @@ else:
 #            f"{float(expression.evalf(17, subs=point)):.17g}",
 #        )
     filename = f"SwiftHohenbergPlots/SwiftHohenberg2D_mu_nu_sweep.pdf"
+    
+    # One robust symmetric color scale for the entire parameter sweep
+    all_abs_Z = []
+
+    for mu0 in mu_plot_vals:
+        for nu0 in nu_plot_vals:
+            Z_scale = f_eval.evaluate({
+                "r": R,
+                "theta": Theta,
+                "mu": float(mu0),
+                "nu": float(nu0),
+            })
+
+            finite_Z_scale = Z_scale[np.isfinite(Z_scale)]
+            all_abs_Z.append(np.abs(finite_Z_scale))
+
+    sweep_zmax = float(
+        np.percentile(np.concatenate(all_abs_Z), 99.5)
+    )
+    sweep_zmax = max(sweep_zmax, np.finfo(float).eps)
+
+    print(f"Common sweep color range: {-sweep_zmax} to {sweep_zmax}")
+    
     total_mse = 0
     count = 0
+    grid_fig, grid_axes = plt.subplots(
+        N_vals, N_vals,
+        figsize=(12, 12),
+        sharex=True,
+        sharey=True,
+    )
+    Xc = np.vstack([X, X[0:1, :]])
+    Yc = np.vstack([Y, Y[0:1, :]])
     with PdfPages(filename) as pdf:
-        for mu0 in mu_plot_vals:
-            for nu0 in nu_plot_vals:
-                fig, mse = plot_one(float(mu0), float(nu0))
+        for i, mu0 in enumerate(mu_plot_vals):
+            for j, nu0 in enumerate(nu_plot_vals):
+                fig, mse = plot_one(
+                    float(mu0),
+                    float(nu0),
+                    zmax_override=sweep_zmax,
+                )
+                Z_grid = f_eval.evaluate({
+                    "r": R,
+                    "theta": Theta,
+                    "mu": float(mu0),
+                    "nu": float(nu0),
+                })
+
+                Zc_grid = np.vstack([Z_grid, Z_grid[0:1, :]])
+
+                grid_axes[j, i].pcolormesh(
+                    Xc,
+                    Yc,
+                    Zc_grid,
+                    cmap="RdBu_r",
+                    vmin=-sweep_zmax,
+                    vmax=sweep_zmax,
+                    shading="nearest",
+                    rasterized=True,
+                    antialiased=False,
+                    linewidth=0,
+                )
+
+                grid_axes[j, i].set_aspect("equal")
+                grid_axes[j, i].set_xticks([])
+                grid_axes[j, i].set_yticks([])
+
+                if j == 0:
+                    grid_axes[j, i].set_title(rf"$\mu={mu0:.3g}$")
+
+                if i == 0:
+                    grid_axes[j, i].set_ylabel(
+                        rf"$\nu={nu0:.3g}$",
+                        rotation=0,
+                        labelpad=25,
+                        va="center",
+                    )
                 count += 1
                 total_mse += mse
                 pdf.savefig(fig)
@@ -1201,6 +1276,17 @@ else:
 
         print(f"Saved {k} highest-residual points to {HIGH_RESIDUAL_FILE}")
 
+    grid_fig.tight_layout(w_pad=0.15, h_pad=0.15)
+
+    grid_filename = (
+        "SwiftHohenbergPlots/"
+        "SwiftHohenberg2D_mu_nu_sweep_5x5.pdf"
+    )
+
+    grid_fig.savefig(grid_filename, bbox_inches="tight")
+    plt.close(grid_fig)
+
+    print(f"Saved {grid_filename}")
     print(f"Average mse = {total_mse/count}")
     print(f"Saved {filename}")
     system(f"open {filename}")
