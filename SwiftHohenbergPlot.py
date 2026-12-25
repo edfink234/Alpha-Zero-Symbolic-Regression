@@ -367,7 +367,7 @@ elif sh_mu_nu_rbcs:
 else:
     f = [\
          0.0480340324897402*r*sin(1.84080793412163*r)*sin(tanh(mu)) + (0.208036361383951 - 0.0655337432507525*tanh(mu - 0.887908976814556))*sin((r - 5.07551711479456e-5)*sin(tanh(0.542772471705644*r + 3.3615800975248e-5))*sech(tanh(tanh(tanh(mu))))) + (49.5484592544836 - 18.6908937587448*mu)*(0.195872680642965*mu*nu + 1.88578587659083*nu + 0.001408497686864) + 0.977842800665703*(0.00286990448387994*nu - 0.727733476654549)*(-0.166195579263443*nu - 0.215161826706427*sech(r) + 3.56281508996299)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57633302952875) - 0.794533617008966*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + tanh(nu) + sech(mu) + 8.47173548516884) + (-7.25540455008624*nu*(-mu - 9.61733762658069)*(mu - 2.65094348313446) - tanh(11.1022140247273*sech(nu)))*(-1.56607067660726e-6*nu*(mu - 12.99306758379) - 0.00180882131212939*sech(nu) + 0.504783188229183) + sech(nu + 2.58992970880596*sech(nu) - 2.28768232271063),
-         0.0458681047812681*r*sin(1.83655262875572*r)*sin(tanh(mu)) + (49.544698162166 - 18.6902444543227*mu)*(0.195870814803681*mu*nu + 1.88577663800403*nu + 0.000409231205202852) + (0.00236655123170145*nu - 0.713526969318837)*(-0.165532751254607*nu - 0.117027010143442*sech(r) + 3.5850015290037)*sin(r)*sin(0.361043526014667*mu*nu*(nu + 5.57811844158534) - 0.803239861860498*r*sin(theta) - theta + sin(mu)*tanh(nu) + sin(mu) + sech(mu) + 9.52101806405529) + (-7.25550417367005*nu*(-mu - 9.6175651258302)*(mu - 2.65102198105384) + tanh((mu - 31.5271687214139)*sech(nu)))*(-1.51120203929791e-6*nu*(mu - 11.1278689469132) - 0.00137279748418124*sech(nu) + 0.504783188229183) + 0.112579193587659*sin(r*sin(tanh(0.630950373076642*r + 2.04353573584371e-5))*sech(tanh(tanh(tanh(mu))))) + sech((0.329247344664438*mu + 1.08245985893031*nu - 3.39741587551312)*(0.00787678685370564*r*sin(r) + 1.03392948384204e-5*r + 0.0583414912755357*sech(r**2) + 0.507741265674475))
+         -0.00133497016106323*mu*(mu + nu*(sech(mu) - 1.0912942894365) + tanh(sin(sin(nu))))*tanh(mu) + 0.0183854246994495*mu + 0.00507258934054959*nu*sech(nu) - 0.0144683372562269*nu + (-0.000497105673639101*mu + 0.00507258934054959*cos(r))*cos(0.314241967598318*r) + (0.0619315177730212*sin(mu) - 0.00406486979727307)*sech(5.41098838615827*sin(mu)) + (0.000477831804139679*mu**2 + 0.000955663608279356*mu + 0.000477831804139679*nu - 0.218123135841441)*sin(r)*sin(0.440995297287277*mu*nu*(nu + 5.4770836680218) + nu - 0.73842432386237*r*sin(theta) - theta + 2*sin(mu) + tanh(sech(mu)) + 1.91196677508862) + 0.00824041153212626*sin(0.558290192162773*mu)*sin(nu**2) + 0.0346955899496206*cos(mu**2*(nu + 0.972758670012948)*cos(cos(cos(cos(nu)))))*sech(0.00185777567632561*nu + (mu - 0.246138476715741)*sin(0.991806324327853*mu) + sin(nu - 2.0201694612072) - sin(nu + 1.11142288850713) - 3.69735237624645) - 0.16485046624973*tanh(mu + (0.0456428865825602 - 0.096322166419162*mu)*(nu - 4.84734769242716) - 2.47188431452055*tanh(nu) + 1.44518696385851) + 0.105004083704277
      ][1]
 '''
 best result for mu_equals_nu == False, threshold = 1
@@ -443,64 +443,64 @@ best result for mu_equals_nu == False, threshold = 0.1
         f = -0.00133497016106323*mu*(mu + nu*(sech(mu) - 1.0912942894365) + tanh(sin(sin(nu))))*tanh(mu) + 0.0183854246994495*mu + 0.00507258934054959*nu*sech(nu) - 0.0144683372562269*nu + (-0.000497105673639101*mu + 0.00507258934054959*cos(r))*cos(0.314241967598318*r) + (0.0619315177730212*sin(mu) - 0.00406486979727307)*sech(5.41098838615827*sin(mu)) + (0.000477831804139679*mu**2 + 0.000955663608279356*mu + 0.000477831804139679*nu - 0.218123135841441)*sin(r)*sin(0.440995297287277*mu*nu*(nu + 5.4770836680218) + nu - 0.73842432386237*r*sin(theta) - theta + 2*sin(mu) + tanh(sech(mu)) + 1.91196677508862) + 0.00824041153212626*sin(0.558290192162773*mu)*sin(nu**2) + 0.0346955899496206*cos(mu**2*(nu + 0.972758670012948)*cos(cos(cos(cos(nu)))))*sech(0.00185777567632561*nu + (mu - 0.246138476715741)*sin(0.991806324327853*mu) + sin(nu - 2.0201694612072) - sin(nu + 1.11142288850713) - 3.69735237624645) - 0.16485046624973*tanh(mu + (0.0456428865825602 - 0.096322166419162*mu)*(nu - 4.84734769242716) - 2.47188431452055*tanh(nu) + 1.44518696385851) + 0.105004083704277
         SH DAG nodes = 287
         f DAG nodes = 117
-        mse = 0.0848668416042077; Added mu=0.01, nu=0.01
-        mse = 0.07246518815898788; Added mu=0.01, nu=2.51
-        mse = 0.06634935952606504; Added mu=0.01, nu=5
-        mse = 0.06121379084240027; Added mu=0.01, nu=7.5
-        mse = 0.07583270076595396; Added mu=0.01, nu=10
-        mse = 0.04328924268414407; Added mu=2.51, nu=0.01
-        mse = 0.042920599503471046; Added mu=2.51, nu=2.51
-        mse = 0.04434101492530157; Added mu=2.51, nu=5
-        mse = 0.05639968889128841; Added mu=2.51, nu=7.5
-        mse = 0.07119514918742492; Added mu=2.51, nu=10
-        mse = 0.12076818355700185; Added mu=5, nu=0.01
-        mse = 0.12138276553319019; Added mu=5, nu=2.51
-        mse = 0.1532521134281109; Added mu=5, nu=5
-        mse = 0.10354412661039226; Added mu=5, nu=7.5
-        mse = 0.0946219357771868; Added mu=5, nu=10
+        mse = 0.0848668416042069; Added mu=0.01, nu=0.01
+        mse = 0.07246518815898097; Added mu=0.01, nu=2.51
+        mse = 0.06634935952606585; Added mu=0.01, nu=5
+        mse = 0.06121379084239762; Added mu=0.01, nu=7.5
+        mse = 0.07583270076595254; Added mu=0.01, nu=10
+        mse = 0.04328924268414389; Added mu=2.51, nu=0.01
+        mse = 0.042920599503470054; Added mu=2.51, nu=2.51
+        mse = 0.044341014925301195; Added mu=2.51, nu=5
+        mse = 0.056399688891297706; Added mu=2.51, nu=7.5
+        mse = 0.07119514918742081; Added mu=2.51, nu=10
+        mse = 0.12076818355700113; Added mu=5, nu=0.01
+        mse = 0.12138276553319077; Added mu=5, nu=2.51
+        mse = 0.15325211342811; Added mu=5, nu=5
+        mse = 0.10354412661039167; Added mu=5, nu=7.5
+        mse = 0.09462193577718692; Added mu=5, nu=10
         mse = 0.3141539961386264; Added mu=7.5, nu=0.01
-        mse = 0.27139754337310606; Added mu=7.5, nu=2.51
-        mse = 0.257948322701641; Added mu=7.5, nu=5
-        mse = 0.24616555480830962; Added mu=7.5, nu=7.5
-        mse = 0.2893284725842479; Added mu=7.5, nu=10
-        mse = 0.4713906046392527; Added mu=10, nu=0.01
-        mse = 0.446575975508407; Added mu=10, nu=2.51
-        mse = 0.48892923338068406; Added mu=10, nu=5
-        mse = 0.4612037608024117; Added mu=10, nu=7.5
-        mse = 0.4240492638535515; Added mu=10, nu=10
-        Average mse = 0.1953434171514146
+        mse = 0.27139754337310174; Added mu=7.5, nu=2.51
+        mse = 0.2579483227016398; Added mu=7.5, nu=5
+        mse = 0.24616555480830865; Added mu=7.5, nu=7.5
+        mse = 0.2893284725842429; Added mu=7.5, nu=10
+        mse = 0.47139060463925114; Added mu=10, nu=0.01
+        mse = 0.4465759755084054; Added mu=10, nu=2.51
+        mse = 0.48892923338068484; Added mu=10, nu=5
+        mse = 0.46120376080241676; Added mu=10, nu=7.5
+        mse = 0.42404926385354896; Added mu=10, nu=10
+        Average mse = 0.19534341715141376
         
     0.01 <= r <= 100, N = 5^2 = 25:
-        f = - 0.00012 \cdot \nu + \left(0.0807 \cdot \cos{\left(r \right)} - 0.22962\right) \cdot \cos{\left(\cos{\left(r \right)} \right)} \cdot \operatorname{sech}{\left(r \right)} + \left(2.0 \cdot 10^{-5} \cdot \operatorname{sech}{\left(\mu + r \right)} - 0.0099\right) \cdot \left(- 0.07132 \cdot \mu - \operatorname{sech}{\left(0.48403 \cdot r + 6.0 \cdot 10^{-5} \right)} + 0.87377\right) \cdot \sin{\left(\mu^{2} \cdot \left(\nu + 1.36319\right) + 1.63377 \cdot \nu^{3} \cdot \left(\nu + \cos{\left(\mu \right)}\right) - 1.68954 \cdot r \cdot \cos{\left(\theta \right)} + \sin{\left(\nu + 0.58232 \right)} + \cos{\left(\sin{\left(\nu + 0.34544 \right)} \right)} \right)} + \left(\nu + 0.28865 \cdot \operatorname{sech}{\left(r \right)} - 1.18654\right) \cdot \operatorname{sech}{\left(\mu + \nu \cdot \left(\nu - 2.52731\right) + 2.78 \right)} + 0.00097 \cdot \sin{\left(0.38996 \cdot \nu \cdot \tanh{\left(\tanh{\left(\nu \right)} \right)} \right)} + 0.07521 \cdot \sin{\left(\sin{\left(\operatorname{sech}{\left(0.51547 \cdot r \right)} \right)} \right)} + \cos{\left(0.44204 \cdot \operatorname{sech}{\left(\mu \right)} - 0.64448 \right)} + 0.13283 \cdot \operatorname{sech}{\left(\cos{\left(r \right)} \right)} + 0.0422 \cdot \operatorname{sech}{\left(\cos{\left(\cos{\left(\cos{\left(r \right)} \right)} + 0.32245 \right)} \right)} + \operatorname{sech}{\left(\tanh{\left(\operatorname{sech}{\left(\sin{\left(0.99995 \cdot r \right)} \right)} \right)} \right)} - 1.76
-        f = -0.000119216603622991*nu + ((1.84234083548795e-5 - 2.14392916861991e-6*r)*sech(mu + r) - 0.00989583199900291)*(-0.0713234809943564*mu - sech(0.484028324528918*r + 6.29715990201637e-5) + 0.873773409392236)*sin(mu**2*(nu + 1.36318897475312) + 1.63376522812122*nu**3*(nu + cos(mu)) - 1.68953623733699*r*cos(theta) + sin(nu + 0.582316971352708) + cos(sin(nu + 0.345435511678348))) + (0.0807018173991511*cos(r) - 0.229623821116597)*cos(cos(r))*sech(r) + (nu + 0.288647310300232*sech(r) - 1.18653581162164)*sech(mu + nu*(nu - 2.5273112824021) + 2.7799996608462) + 0.000973459029711441*sin(0.389956095362789*nu*tanh(tanh(nu))) + 0.0752067251395779*sin(sin(sech(0.51546883407176*r))) + cos(0.44204295046936*sech(mu) - 0.64448336816248) + 0.132825715918441*sech(cos(r)) + 0.0421976941124673*sech(cos(cos(cos(r)) + 0.322445865261847)) + sech(tanh(sech(sin(0.999953005431234*r)))) - 1.75999628106083
-        SH DAG nodes = 1077
-        f DAG nodes = 106
-        mse = 0.2217462251854107; Added mu=0.01, nu=0.01
-        mse = 0.16905634088664453; Added mu=0.01, nu=2.51
-        mse = 0.15237682405947373; Added mu=0.01, nu=5
-        mse = 0.1268072032460329; Added mu=0.01, nu=7.5
-        mse = 0.1191567808926356; Added mu=0.01, nu=10
-        mse = 0.1258013024154313; Added mu=2.51, nu=0.01
-        mse = 0.12378739197176955; Added mu=2.51, nu=2.51
-        mse = 0.11709109753673434; Added mu=2.51, nu=5
-        mse = 0.11310247535684949; Added mu=2.51, nu=7.5
-        mse = 0.10935974576411295; Added mu=2.51, nu=10
-        mse = 0.056513627356379895; Added mu=5, nu=0.01
-        mse = 0.05639970070278644; Added mu=5, nu=2.51
-        mse = 0.05651722992392563; Added mu=5, nu=5
-        mse = 0.05665618027174855; Added mu=5, nu=7.5
-        mse = 0.05723093499028045; Added mu=5, nu=10
-        mse = 0.02131944764287921; Added mu=7.5, nu=0.01
-        mse = 0.021284283690144606; Added mu=7.5, nu=2.51
-        mse = 0.021407405213745873; Added mu=7.5, nu=5
-        mse = 0.021681010894927584; Added mu=7.5, nu=7.5
-        mse = 0.0220383635066872; Added mu=7.5, nu=10
-        mse = 0.01801911597816398; Added mu=10, nu=0.01
-        mse = 0.01791879004253902; Added mu=10, nu=2.51
-        mse = 0.017866594689280806; Added mu=10, nu=5
-        mse = 0.017881048715818124; Added mu=10, nu=7.5
-        mse = 0.017947287936460107; Added mu=10, nu=10
-        Average mse = 0.0743586563548345
+        f = \left(0.08774 - 0.00302 \cdot \mu\right) \cdot \left(\cos{\left(r \right)} - 3.11235\right) \cdot \cos{\left(\cos{\left(r \right)} \right)} \cdot \operatorname{sech}{\left(r \right)} - \left(r \cdot \left(0.00164 \cdot r - 2.0 \cdot 10^{-5}\right) - 0.0623\right) \cdot \sin{\left(\sin{\left(\operatorname{sech}{\left(0.3819 \cdot r \right)} \right)} \right)} + \left(8.0 \cdot 10^{-5} \cdot \mu + 4.0 \cdot 10^{-5} \cdot \sin{\left(\mu \right)} - 0.00049\right) \cdot \sin{\left(\sin{\left(\mu + 0.3045 \right)} \right)} \cdot \cos{\left(\cos{\left(\mu \cdot \operatorname{sech}{\left(\sin{\left(r \right)} \right)} \right)} \right)} + \left(0.00071 \cdot \mu + 0.0099 \cdot \operatorname{sech}{\left(0.40909 \cdot r - 3.0 \cdot 10^{-5} \right)} - 0.00864\right) \cdot \sin{\left(\mu^{2} \cdot \left(\nu + 1.36391\right) + 1.63453 \cdot \nu^{3} \cdot \left(\nu + \cos{\left(\mu \right)}\right) - 1.6999 \cdot r \cdot \cos{\left(\theta \right)} + \sin{\left(\nu + 0.59189 \right)} + \cos{\left(\sin{\left(\nu + 0.3018 \right)} \right)} \right)} + \sin{\left(0.23655 \cdot \tanh{\left(\sin{\left(\operatorname{sech}{\left(\mu \right)} \right)} - 0.1878 \right)} \right)} + 0.00484 \cdot \cos{\left(r + 0.00358 \right)} \cdot \operatorname{sech}{\left(\tanh{\left(\sin{\left(\cos{\left(r \right)} + \operatorname{sech}{\left(\cos{\left(r \right)} \right)} \right)} \right)} \right)} + 0.13275 \cdot \operatorname{sech}{\left(\cos{\left(r \right)} \right)} + 0.04163 \cdot \operatorname{sech}{\left(\cos{\left(\cos{\left(\cos{\left(r \right)} \right)} + 0.38802 \right)} \right)} + \operatorname{sech}{\left(\tanh{\left(\operatorname{sech}{\left(\sin{\left(0.99996 \cdot r \right)} \right)} \right)} \right)} - 0.91577
+        f = (0.0877391815102584 - 0.00301627009622236*mu)*(cos(r) - 3.11235330253466)*cos(cos(r))*sech(r) - (r*(0.00164405546629526*r - 1.75308124805526e-5) - 0.0623043048229841)*sin(sin(sech(0.38189836236578*r))) + (7.97381433976954e-5*mu + 3.98690716988477e-5*sin(mu) - 0.000488934881293423)*sin(sin(mu + 0.304503539621839))*cos(cos(mu*sech(sin(r)))) + (0.000705782320579967*mu + 0.00989551141822202*sech(0.409094425469677*r - 2.53500782307651e-5) - 0.00863645932786063)*sin(mu**2*(nu + 1.36391188690903) + 1.634533908533*nu**3*(nu + cos(mu)) - 1.69989772931898*r*cos(theta) + sin(nu + 0.591887072700187) + cos(sin(nu + 0.301801030219272))) + sin(0.236550167634645*tanh(sin(sech(mu)) - 0.187799240778562)) + 0.00484323318273918*cos(r + 0.00357714747663622)*sech(tanh(sin(cos(r) + sech(cos(r))))) + 0.132748667441404*sech(cos(r)) + 0.0416338833586184*sech(cos(cos(cos(r)) + 0.388020903770204)) + sech(tanh(sech(sin(0.99995695969187*r)))) - 0.915774122211242
+        SH DAG nodes = 1322
+        f DAG nodes = 114
+        mse = 0.2557210771827465; Added mu=0.01, nu=0.01
+        mse = 0.19347891394438693; Added mu=0.01, nu=2.51
+        mse = 0.14936823276981032; Added mu=0.01, nu=5
+        mse = 0.12301056125447131; Added mu=0.01, nu=7.5
+        mse = 0.11619777473450545; Added mu=0.01, nu=10
+        mse = 0.12342228368350551; Added mu=2.51, nu=0.01
+        mse = 0.11844069193904622; Added mu=2.51, nu=2.51
+        mse = 0.11387156984247798; Added mu=2.51, nu=5
+        mse = 0.11067904163743204; Added mu=2.51, nu=7.5
+        mse = 0.10643055098847787; Added mu=2.51, nu=10
+        mse = 0.053619785615687386; Added mu=5, nu=0.01
+        mse = 0.05336628675793063; Added mu=5, nu=2.51
+        mse = 0.053487944089050624; Added mu=5, nu=5
+        mse = 0.05377722795425179; Added mu=5, nu=7.5
+        mse = 0.05443823938986521; Added mu=5, nu=10
+        mse = 0.01777820301800443; Added mu=7.5, nu=0.01
+        mse = 0.017766011912117102; Added mu=7.5, nu=2.51
+        mse = 0.01787868779316773; Added mu=7.5, nu=5
+        mse = 0.018134154828650422; Added mu=7.5, nu=7.5
+        mse = 0.018515303520684243; Added mu=7.5, nu=10
+        mse = 0.014306491610759827; Added mu=10, nu=0.01
+        mse = 0.013786876868212497; Added mu=10, nu=2.51
+        mse = 0.014185555001012401; Added mu=10, nu=5
+        mse = 0.014165728397375862; Added mu=10, nu=7.5
+        mse = 0.014188105026255523; Added mu=10, nu=10
+        Average mse = 0.07360061199039544
 
 best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
 ==========================================================================
