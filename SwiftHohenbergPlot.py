@@ -217,7 +217,7 @@ np.sech = lambda x: 1.0/np.cosh(x)
 
 PERIODIC_IN_THETA = True
 PRINT_LATEX_ONLY = False
-PRINT_SH_ONLY = False
+PRINT_SH_ONLY = True
 SAVE_HIGH_RESIDUAL_POINTS = False
 N_HIGH_RESIDUAL_POINTS = 512
 HIGH_RESIDUAL_FILE = "highest_residual_points_case_1.csv"
