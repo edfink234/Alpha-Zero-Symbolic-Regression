@@ -8,6 +8,7 @@ from math import pi
 import matplotlib.pyplot as plt
 from warnings import filterwarnings
 from sympy.utilities.autowrap import ufuncify
+from scipy.sparse import eye, diags, kron, lil_matrix
 from time import time
 
 filterwarnings('ignore')
@@ -356,14 +357,13 @@ r_vals, theta_vals = [None]*2
 mu_vals, nu_vals = [None]*2
 func_vals = None
 N = 50 #echo $?
+r_max = 10.0
 if mu_equals_nu:
-    r_vals, theta_vals = np.meshgrid(np.linspace(0.01, 10, N), np.linspace(0, 2*pi, N))
-else:
-    r_vals, theta_vals, mu_vals, nu_vals = np.meshgrid(np.linspace(0.01, 10, N), np.linspace(0, 2*pi, N), np.linspace(0.01, 10, N), np.linspace(0.01, 10, N))
-#    print(f"r_vals.shape = {r_vals.shape}, theta_vals.shape = {theta_vals.shape}, mu_vals.shape = {mu_vals.shape}, nu_vals.shape = {nu_vals.shape}")
-#    exit()
+    r_vals, theta_vals = np.meshgrid(np.linspace(0.01, r_max, N), np.linspace(0, 2*pi, N))
 if not GENERIC and not COMPUTE_INIT_NUMERIC_ONLY:
-    
+    r_vals, theta_vals, mu_vals, nu_vals = np.meshgrid(np.linspace(0.01, r_max, N), np.linspace(0, 2*pi, N), np.linspace(0.01, 10, N), np.linspace(0.01, 10, N))
+    #    print(f"r_vals.shape = {r_vals.shape}, theta_vals.shape = {theta_vals.shape}, mu_vals.shape = {mu_vals.shape}, nu_vals.shape = {nu_vals.shape}")
+#    exit()
     terms = sp.Add.make_args(diff(f, theta, 1))  # f is your full expression
     term_funcs = [sp.lambdify(((r, theta) if mu_equals_nu else (r, theta, mu, nu)), t, modules=[{"sech": sech_stable}, "numpy"])  for t in terms]
 
@@ -433,11 +433,11 @@ if not GENERIC and not COMPUTE_INIT_NUMERIC_ONLY:
 ##############
 start=time()
 # Build grids (overwrite any previous r_vals/theta_vals for the solver part)
-N = 50
+N = 100
 Nr = N
 Nth = N
 th_vec = np.linspace(0.0, 2.0*np.pi, Nth, endpoint=False)  # periodic, no duplicate endpoint
-r_edges = np.linspace(0.0, r_vals.max(), Nr + 1)                   # edges include r=0
+r_edges = np.linspace(0.0, r_max, Nr + 1)                   # edges include r=0
 r_vec   = 0.5*(r_edges[:-1] + r_edges[1:])                 # midpoints: strictly r>0
 #func_vals = func(r_vec, th_vec)
 #print(f"Mean-squared error = {(LA.norm(func_vals.flatten())**2) / func_vals.size}")
@@ -487,6 +487,57 @@ r_col = r_vec.reshape(-1, 1)                  # shape (Nr,1)
 inv_r  = 1.0 / r_col                          # safe: r_vec > 0
 inv_r2 = inv_r**2
 
+# Sparse one-dimensional derivative matrices
+Dr = lil_matrix((Nr, Nr))
+Drr = lil_matrix((Nr, Nr))
+Dtt = lil_matrix((Nth, Nth))
+
+# First radial derivative
+for i in range(1, Nr - 1):
+    Dr[i, i - 1] = -1.0 / (2.0*dr)
+    Dr[i, i + 1] =  1.0 / (2.0*dr)
+
+Dr[0, 0:3] = np.array([-3.0, 4.0, -1.0]) / (2.0*dr)
+Dr[-1, -3:] = np.array([1.0, -4.0, 3.0]) / (2.0*dr)
+
+# Second radial derivative
+for i in range(1, Nr - 1):
+    Drr[i, i - 1] =  1.0 / dr**2
+    Drr[i, i]     = -2.0 / dr**2
+    Drr[i, i + 1] =  1.0 / dr**2
+
+Drr[0, 0:4] = np.array([2.0, -5.0, 4.0, -1.0]) / dr**2
+Drr[-1, -4:] = np.array([-1.0, 4.0, -5.0, 2.0]) / dr**2
+
+# Periodic second theta derivative
+for j in range(Nth):
+    Dtt[j, j] = -2.0 / dth**2
+    Dtt[j, (j - 1) % Nth] = 1.0 / dth**2
+    Dtt[j, (j + 1) % Nth] = 1.0 / dth**2
+
+Dr = Dr.tocsr()
+Drr = Drr.tocsr()
+Dtt = Dtt.tocsr()
+
+Itheta = eye(Nth, format="csr")
+
+# Sparse polar Laplacian acting on U.ravel() in C order
+L = (
+    kron(
+        Drr + diags(inv_r.ravel()) @ Dr,
+        Itheta,
+        format="csr",
+    )
+    +
+    kron(
+        diags(inv_r2.ravel()),
+        Dtt,
+        format="csr",
+    )
+)
+
+L2 = (L @ L).tocsr()
+
 def laplacian_polar(F):
     Fr  = dr_first(F)
     Frr = dr_second(F)
@@ -500,6 +551,28 @@ def residual_vec(x, mu, nu):
     L2u = laplacian_polar(Lu)  # Δ(ΔU)
     R = mu*U + nu*(U*U) - (U*U*U) - (U + 2.0*Lu + L2u)
     return R.ravel()
+
+def residual_vec(x, mu, nu):
+    Lu = L @ x
+    L2u = L2 @ x
+
+    return (
+        mu*x
+        + nu*x*x
+        - x*x*x
+        - x
+        - 2.0*Lu
+        - L2u
+    )
+
+def residual_jacobian(x, mu, nu):
+    local_derivative = mu + 2.0*nu*x - 3.0*x*x - 1.0
+
+    return (
+        diags(local_derivative)
+        - 2.0*L
+        - L2
+    ).tocsr()
 
 # Initial seed: use your field f(r,theta) (NOT the residual) on the new grid
 mu_val, nu_val = 2.51, 2.51
@@ -527,10 +600,18 @@ tolerance = 1e-6
 
 # Solve the nonlinear system on the grid
 res = least_squares(
-    residual_vec, x0,
-    method='lm',
-    ftol=tolerance, xtol=tolerance, gtol=tolerance,
-    max_nfev=None, verbose=2, args = (mu_val, nu_val)
+    residual_vec,
+    x0,
+    jac=residual_jacobian,
+    method="trf",
+    tr_solver="lsmr",
+    x_scale="jac",
+    ftol=tolerance,
+    xtol=tolerance,
+    gtol=tolerance,
+    max_nfev=500,
+    verbose=2,
+    args=(mu_val, nu_val),
 )
 
 x_star = res.x
