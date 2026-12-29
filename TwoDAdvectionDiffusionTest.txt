@@ -3166,3 +3166,561 @@ Best score = 0.000132928612312711, SNE = 7521.83487055088
 Squared-norm error for each equation: 7521.83487055088 
 Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13542566779556442 * (~(x3) + (x1 + 7.994536))))
 Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
+
+Thread id = 0
+Time since start = 0.003242
+Unique expressions = 0
+Time spent fitting = 0.002512958 seconds
+Best score = 0, SNE = 1.79769313486232e+308
+Squared-norm error for each equation: 0 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.1329302134556489 * (~(x3) + (x1 + -3.781683782194582))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.1329302134556489 x3 ~ x1 -3.781683782194582 + + * +
+
+Thread id = 1
+Time since start = 0.001491625
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000132928612312711, SNE = 7521.83487055088
+Squared-norm error for each equation: 7521.83487055088 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13542566779556442 * (~(x3) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
+
+Thread id = 5
+Time since start = 0.008846708
+Unique expressions = 50
+Time spent fitting = 0.011029917 seconds
+Best score = 0.000133222275264317, SNE = 7505.25222408167
+Squared-norm error for each equation: 7505.25222408167 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13167856004399403 * (~(x3) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13167856004399403 x3 ~ x1 7.994536 + + * +
+
+Thread id = 2
+Time since start = 0.056229291
+Unique expressions = 294
+Time spent fitting = 0.337787251 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 0
+Time since start = 0.000959667
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 0
+Time since start = 0.000778375
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 5
+Time since start = 0.001059166
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 0
+Time since start = 0.001454834
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 6
+Time since start = 0.001377708
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 0
+Time since start = 0.001416958
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 6
+Time since start = 0.001554917
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 3
+Time since start = 0.001476375
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 5
+Time since start = 0.00146175
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 2
+Time since start = 0.001394625
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133228207402888, SNE = 7504.91799960166
+Squared-norm error for each equation: 7504.91799960166 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.994536))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.994536 + + * +
+
+Thread id = 7
+Time since start = 0.002749958
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133288635834629, SNE = 7501.51507743463
+Squared-norm error for each equation: 7501.51507743463 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.9131074529073215))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.9131074529073215 + + * +
+
+Thread id = 3
+Time since start = 0.004696792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133318805192322, SNE = 7499.81729698541
+Squared-norm error for each equation: 7499.81729698541 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.872272579974187))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.872272579974187 + + * +
+
+Thread id = 2
+Time since start = 0.006877667
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133319747930843, SNE = 7499.7642567606
+Squared-norm error for each equation: 7499.7642567606 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.870994599924627))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.870994599924627 + + * +
+
+Thread id = 7
+Time since start = 0.007069333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133322483583108, SNE = 7499.6103481161
+Squared-norm error for each equation: 7499.6103481161 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.867285462767469))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.867285462767469 + + * +
+
+Thread id = 5
+Time since start = 0.007440583
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133389620384144, SNE = 7495.83518942578
+Squared-norm error for each equation: 7495.83518942578 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.775940142428035))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.775940142428035 + + * +
+
+Thread id = 0
+Time since start = 0.007657333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133393308798846, SNE = 7495.62789689084
+Squared-norm error for each equation: 7495.62789689084 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.770903890671784))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.770903890671784 + + * +
+
+Thread id = 7
+Time since start = 0.008091875
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133457958026881, SNE = 7491.99640714256
+Squared-norm error for each equation: 7491.99640714256 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.682323544937346))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.682323544937346 + + * +
+
+Thread id = 0
+Time since start = 0.008834083
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133477918214732, SNE = 7490.87591007566
+Squared-norm error for each equation: 7490.87591007566 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.654856251103139))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.654856251103139 + + * +
+
+Thread id = 6
+Time since start = 0.01011075
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133495718771068, SNE = 7489.87693003024
+Squared-norm error for each equation: 7489.87693003024 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.6303131072670025))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.6303131072670025 + + * +
+
+Thread id = 3
+Time since start = 0.010661917
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133526151494665, SNE = 7488.16964059997
+Squared-norm error for each equation: 7488.16964059997 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.5882478374896465))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.5882478374896465 + + * +
+
+Thread id = 3
+Time since start = 0.01237575
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133528784320252, SNE = 7488.02197448026
+Squared-norm error for each equation: 7488.02197448026 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.584602375480658))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.584602375480658 + + * +
+
+Thread id = 5
+Time since start = 0.016143667
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133543321025434, SNE = 7487.20676557494
+Squared-norm error for each equation: 7487.20676557494 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.132162194790299 * ((x3 * -0.9930003675549246) + (x1 + 7.564456488155297))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.132162194790299 x3 -0.9930003675549246 * x1 7.564456488155297 + + * +
+
+Thread id = 4
+Time since start = 0.136426792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133543424923666, SNE = 7487.20093966889
+Squared-norm error for each equation: 7487.20093966889 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9930003675549246) + (x1 + 7.564456488155297))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9930003675549246 * x1 7.564456488155297 + + * +
+
+Thread id = 1
+Time since start = 0.142745083
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133546448305024, SNE = 7487.03141298054
+Squared-norm error for each equation: 7487.03141298054 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9930003675549246) + (x1 + 7.560272334648902))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9930003675549246 * x1 7.560272334648902 + + * +
+
+Thread id = 1
+Time since start = 0.145550292
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133547565565245, SNE = 7486.96876803756
+Squared-norm error for each equation: 7486.96876803756 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9930003675549246) + (x1 + 7.558725787592832))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9930003675549246 * x1 7.558725787592832 + + * +
+
+Thread id = 3
+Time since start = 0.156212792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133547737692757, SNE = 7486.9591169161
+Squared-norm error for each equation: 7486.9591169161 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9925170634537386) + (x1 + 7.558725787592832))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9925170634537386 * x1 7.558725787592832 + + * +
+
+Thread id = 1
+Time since start = 0.158267208
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551051097418, SNE = 7486.77334047754
+Squared-norm error for each equation: 7486.77334047754 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9925170634537386) + (x1 + 7.5541379496198395))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9925170634537386 * x1 7.5541379496198395 + + * +
+
+Thread id = 3
+Time since start = 0.169649208
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551105964848, SNE = 7486.77026424037
+Squared-norm error for each equation: 7486.77026424037 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9922126834578606) + (x1 + 7.5541379496198395))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9922126834578606 * x1 7.5541379496198395 + + * +
+
+Thread id = 4
+Time since start = 0.3120825
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551422349753, SNE = 7486.75252562372
+Squared-norm error for each equation: 7486.75252562372 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9922126834578606) + (x1 + 7.553699774793117))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9922126834578606 * x1 7.553699774793117 + + * +
+
+Thread id = 7
+Time since start = 0.394801417
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551431838008, SNE = 7486.75199365107
+Squared-norm error for each equation: 7486.75199365107 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9921054922827613) + (x1 + 7.553699774793117))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9921054922827613 * x1 7.553699774793117 + + * +
+
+Thread id = 5
+Time since start = 1.117030833
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551525538831, SNE = 7486.74674018416
+Squared-norm error for each equation: 7486.74674018416 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9921054922827613) + (x1 + 7.553570000127064))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9921054922827613 * x1 7.553570000127064 + + * +
+
+Thread id = 0
+Time since start = 1.374253125
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551530202494, SNE = 7486.74647870958
+Squared-norm error for each equation: 7486.74647870958 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919703611879173) + (x1 + 7.553570000127064))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919703611879173 * x1 7.553570000127064 + + * +
+
+Thread id = 7
+Time since start = 1.864550333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551558754186, SNE = 7486.74487792083
+Squared-norm error for each equation: 7486.74487792083 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919703611879173) + (x1 + 7.5535304554392635))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919703611879173 * x1 7.5535304554392635 + + * +
+
+Thread id = 2
+Time since start = 2.41281075
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551587340179, SNE = 7486.74327520968
+Squared-norm error for each equation: 7486.74327520968 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919703611879173) + (x1 + 7.553490863126524))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919703611879173 * x1 7.553490863126524 + + * +
+
+Thread id = 2
+Time since start = 4.0228365
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551591282939, SNE = 7486.74305415368
+Squared-norm error for each equation: 7486.74305415368 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919703611879173) + (x1 + 7.553485402295154))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919703611879173 * x1 7.553485402295154 + + * +
+
+Thread id = 3
+Time since start = 5.155591083
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551591301972, SNE = 7486.74305308661
+Squared-norm error for each equation: 7486.74305308661 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919570557405345) + (x1 + 7.553485402295154))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919570557405345 * x1 7.553485402295154 + + * +
+
+Thread id = 5
+Time since start = 5.616485083
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551591304267, SNE = 7486.74305295792
+Squared-norm error for each equation: 7486.74305295792 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919617445683336) + (x1 + 7.553485402295154))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919617445683336 * x1 7.553485402295154 + + * +
+
+Thread id = 4
+Time since start = 5.819286708
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551596445004, SNE = 7486.74276473585
+Squared-norm error for each equation: 7486.74276473585 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233566356325094 * ((x3 * -0.9919617445683336) + (x1 + 7.553478282223178))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233566356325094 x3 -0.9919617445683336 * x1 7.553478282223178 + + * +
+
+Thread id = 5
+Time since start = 6.337387083
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.00013355159650573, SNE = 7486.74276133116
+Squared-norm error for each equation: 7486.74276133116 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233664959137298 * ((x3 * -0.9919617445683336) + (x1 + 7.553478282223178))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233664959137298 x3 -0.9919617445683336 * x1 7.553478282223178 + + * +
+
+Thread id = 3
+Time since start = 6.520133167
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.0001335516122747, SNE = 7486.74187722359
+Squared-norm error for each equation: 7486.74187722359 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233664959137298 * ((x3 * -0.9919617445683336) + (x1 + 7.553456441999088))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233664959137298 x3 -0.9919617445683336 * x1 7.553456441999088 + + * +
+
+Thread id = 0
+Time since start = 7.749762792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551612289481, SNE = 7486.74187639485
+Squared-norm error for each equation: 7486.74187639485 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919617445683336) + (x1 + 7.553456441999088))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919617445683336 * x1 7.553456441999088 + + * +
+
+Thread id = 5
+Time since start = 7.902778333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551614666946, SNE = 7486.74174309925
+Squared-norm error for each equation: 7486.74174309925 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919617445683336) + (x1 + 7.553453149242801))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919617445683336 * x1 7.553453149242801 + + * +
+
+Thread id = 0
+Time since start = 8.182688917
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551687667091, SNE = 7486.7376502552
+Squared-norm error for each equation: 7486.7376502552 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919617445683336) + (x1 + 7.553352044642405))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919617445683336 * x1 7.553352044642405 + + * +
+
+Thread id = 3
+Time since start = 8.345490333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551699371616, SNE = 7486.73699402683
+Squared-norm error for each equation: 7486.73699402683 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919617445683336) + (x1 + 7.5533358338991565))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919617445683336 * x1 7.5533358338991565 + + * +
+
+Thread id = 0
+Time since start = 9.792197833
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551699408161, SNE = 7486.7369919779
+Squared-norm error for each equation: 7486.7369919779 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919326995475496) + (x1 + 7.5533358338991565))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919326995475496 * x1 7.5533358338991565 + + * +
+
+Thread id = 1
+Time since start = 10.3121165
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551711041073, SNE = 7486.73633976475
+Squared-norm error for each equation: 7486.73633976475 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919326995475496) + (x1 + 7.5533197222649555))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919326995475496 * x1 7.5533197222649555 + + * +
+
+Thread id = 5
+Time since start = 10.539700125
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551711063402, SNE = 7486.7363385128
+Squared-norm error for each equation: 7486.7363385128 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919504627766571) + (x1 + 7.5533197222649555))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919504627766571 * x1 7.5533197222649555 + + * +
+
+Thread id = 2
+Time since start = 13.354744792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551711068036, SNE = 7486.73633825298
+Squared-norm error for each equation: 7486.73633825298 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233815293342657 * ((x3 * -0.9919404097641201) + (x1 + 7.5533197222649555))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233815293342657 x3 -0.9919404097641201 * x1 7.5533197222649555 + + * +
+
+Thread id = 2
+Time since start = 18.492863792
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551711075776, SNE = 7486.73633781905
+Squared-norm error for each equation: 7486.73633781905 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233836209960972 * ((x3 * -0.9919404097641201) + (x1 + 7.5533197222649555))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233836209960972 x3 -0.9919404097641201 * x1 7.5533197222649555 + + * +
+
+Thread id = 1
+Time since start = 18.841400708
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551711076162, SNE = 7486.73633779743
+Squared-norm error for each equation: 7486.73633779743 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233836209960972 * ((x3 * -0.9919407613797525) + (x1 + 7.5533197222649555))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233836209960972 x3 -0.9919407613797525 * x1 7.5533197222649555 + + * +
+
+Thread id = 1
+Time since start = 20.104028667
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718909797, SNE = 7486.73589859531
+Squared-norm error for each equation: 7486.73589859531 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233836209960972 * ((x3 * -0.9919407613797525) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233836209960972 x3 -0.9919407613797525 * x1 7.553308872674425 + + * +
+
+Thread id = 7
+Time since start = 0.001563333
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718909797, SNE = 7486.73589859531
+Squared-norm error for each equation: 7486.73589859531 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233836209960972 * ((x3 * -0.9919407613797525) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233836209960972 x3 -0.9919407613797525 * x1 7.553308872674425 + + * +
+
+Thread id = 4
+Time since start = 0.068348958
+Unique expressions = 560
+Time spent fitting = 0.201771292 seconds
+Best score = 0.000133551718921852, SNE = 7486.73589791944
+Squared-norm error for each equation: 7486.73589791944 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233912203207576 * ((x3 * -0.9919407613797525) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233912203207576 x3 -0.9919407613797525 * x1 7.553308872674425 + + * +
+
+Thread id = 7
+Time since start = 0.087025542
+Unique expressions = 671
+Time spent fitting = 0.321439958 seconds
+Best score = 0.000133551718924658, SNE = 7486.73589776214
+Squared-norm error for each equation: 7486.73589776214 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
+
+Thread id = 1
+Time since start = 0.001815042
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718924658, SNE = 7486.73589776214
+Squared-norm error for each equation: 7486.73589776214 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
+
+Thread id = 1
+Time since start = 0.00125975
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718924658, SNE = 7486.73589776214
+Squared-norm error for each equation: 7486.73589776214 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
+
+Thread id = 6
+Time since start = 0.001621334
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718924658, SNE = 7486.73589776214
+Squared-norm error for each equation: 7486.73589776214 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
+
+Thread id = 1
+Time since start = 0.001645417
+Unique expressions = 0
+Time spent fitting = 0 seconds
+Best score = 0.000133551718924658, SNE = 7486.73589776214
+Squared-norm error for each equation: 7486.73589776214 
+Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +

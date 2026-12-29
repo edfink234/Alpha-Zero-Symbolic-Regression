@@ -53,7 +53,7 @@
 #endif
 #define RANDOM_SEED -1
 
-#define logProgress true //for RandomJitter and RandomJitterVec and LevenbergMarquardt
+//#define logProgress true //for RandomJitter and RandomJitterVec and LevenbergMarquardt
 
 //TODO: Need to make this robust againt -Wnarrow
 
@@ -13753,7 +13753,7 @@ namespace SH
     /*
      
 from sympy import *; r, theta, mu, nu = symbols('r theta mu nu');
-a, b, g = '((((x0 * -0.06921957452364734) + (x3 * -6.339258925725102e-05)) * (tanh(x3) + (x2 * 0.201201857906601))) + (((-6.426394543006019 + x0) + cos(x1)) * tanh(sin(x0)))), (((cos(x1) * 0.49602695783536765) + (sin(x2) * (-0.06528266209014606 * x0))) + (tanh(sin(x2)) * sech(sin(x3)))), ((((x0 * 0.04806673140622373) * (-4.8094705385432235 + x2)) * (sin(x1) * (2.4538885054354846 + x0))) + (((3.828725341726971 + x0) + (0.10458977645216275 * x2)) + (tanh(x3) * (x0 * -0.2078906482522124))))'.split(', ')
+a, b, g = '((((x2 + -7.458375703235337e-06) * cos(1.57079811877796)) * (tanh(x3) + ~(x2))) + (((x0 + -1.9904102689551593) + cos(x1)) * tanh(sin(x0)))), (((cos(x1) * 0.40091289197903196) + ((-7.226725500038433 + x2) * tanh(-0.03456721772549935))) + (tanh(sin(x2)) * (sin(x0) * sin(x3)))), ((-0.12681693861549198 * ~(cos(x1))) + (((3.8305541788499595 + x0) + 1.6492857311275273) + (sech(x3) * (1.128452680011509e-05 * x2))))'.split(', ')
 a+='\n'; b+='\n'; g+='\n';
 print(eval(a.replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
 print(eval(b.replace("^","**").replace("~", "-").replace("x0", "r").replace("x1", "theta").replace("x2", "mu").replace("x3", "nu")));
@@ -13766,20 +13766,26 @@ print(eval(g.replace("^","**").replace("~", "-").replace("x0", "r").replace("x1"
             Best expression = ((sin(x1) * (-1.0000042767285684 * x3)) + ((x3 * -0.00013316212872640652) * (x0 * x2))), (((x3 + 2.0774779738740075e-05) * sin(x1)) + ((x0 * -1.1277087464338427) + (x3 + x2))), ((sin(x0) * (x3 + x2)) * (~(x1) + (x0 + x1)))
             Best expression (original format) = x1 sin -1.0000042767285684 x3 * * x3 -0.00013316212872640652 * x0 x2 * * +, x3 2.0774779738740075e-05 + x1 sin * x0 -1.1277087464338427 * x3 x2 + + +, x0 sin x3 x2 + * x1 ~ x0 x1 + + *
          Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = 1, r_max = 100:
-            Best score = 3.93381679744533e-09, SNE = 254206041.500356
-            Squared-norm error for each equation: 1.98517187890006e-07 0 254206041.50033 2.54084325104591e-05
-            Best expression = ((-0.7502231903431025 * sin(x1)) * ((x0 * -0.021367582283477588) + (x3 + x2))), (((-0.016002310505351135 * x0) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((1.2820437472619578e-05 + x0) * sin(x0)))
-            Best expression (original format) = -0.7502231903431025 x1 sin * x0 -0.021367582283477588 * x3 x2 + + *, -0.016002310505351135 x0 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * 1.2820437472619578e-05 x0 + x0 sin * +
-        Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = .1, r_max = 10:
-            Best score = 4.21193814298721e-09, SNE = 237420389.8158
-            Squared-norm error for each equation: 1.63538778539852e-07 1.9998425615692e-07 237420389.815775 2.49730697111858e-05
-            Best expression = ((-0.7520331701432299 * sin(x1)) * ((x0 * -0.016572989569212566) + (x3 + x2))), (((-0.012210795451087752 * x0) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((x0 + 1.2145693848564075e-05) * sin(x0)))
-            Best expression (original format) = -0.7520331701432299 x1 sin * x0 -0.016572989569212566 * x3 x2 + + *, -0.012210795451087752 x0 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * x0 1.2145693848564075e-05 + x0 sin * +
+            Best score = 4.27241251189619e-09, SNE = 234059794.774772
+            Squared-norm error for each equation: 1.64513517983747e-07 1.90159235286601e-07 234059794.774746 2.48535154953192e-05
+            Best expression = ((-0.7520246062470596 * sin(x1)) * ((x0 * -0.015509153115754943) + (x3 + x2))), (((-0.011411737268550614 * x0) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((x0 + 1.2320357110231777e-05) * sin(x0)))
+            Best expression (original format) = -0.7520246062470596 x1 sin * x0 -0.015509153115754943 * x3 x2 + + *, -0.011411737268550614 x0 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * x0 1.2320357110231777e-05 + x0 sin * +
         Depth = 4, 4, 4, maxsizes = 30, 30, 30, threshold = .1, r_max = 10:
-            Best score = 7.18522492372577e-05, SNE = 13916.4488010525
-            Squared-norm error for each equation: 8.62843578104701e-09 5.04440032577572e-09 13916.4422590664 0.00654197248763117
-            Best expression = ((((x0 * -0.06921957452364734) + (-6.338752206254297e-05 * x3)) * (tanh(x3) + (x2 * 0.20120186584647506))) + (((x0 * 0.357360544129791) + cos(x1)) * tanh(sin(x0)))), (((cos(x1) * 0.49602695783536765) + (sin(x2) * (-0.06529036297160996 * x0))) + (tanh(sin(x2)) * sech(sin(x3)))), ((((x0 * 0.04803598364472994) * (-4.805568523068039 + x2)) * (sin(x1) * (2.4539115266717975 + x0))) + (((3.828725341726971 + x0) + (0.10458977645216275 * x2)) + (tanh(x3) * (x0 * -0.2078906774055171))))
-            Best expression (original format) = x0 -0.06921957452364734 * -6.338752206254297e-05 x3 * + x3 tanh x2 0.20120186584647506 * + * x0 0.357360544129791 * x1 cos + x0 sin tanh * +, x1 cos 0.49602695783536765 * x2 sin -0.06529036297160996 x0 * * + x2 sin tanh x3 sin sech * +, x0 0.04803598364472994 * -4.805568523068039 x2 + * x1 sin 2.4539115266717975 x0 + * * 3.828725341726971 x0 + 0.10458977645216275 x2 * + x3 tanh x0 -0.2078906774055171 * * + +
+            Best score = 7.18522501681203e-05, SNE = 13916.4486207488
+            Squared-norm error for each equation: 8.60029794455952e-09 5.04328102568219e-09 13916.4420787613 0.00654197384296777
+            Best expression = ((((x0 * -0.06921957452364734) + (-6.338752206254297e-05 * x3)) * (tanh(x3) + (x2 * 0.20120186584647506))) + (((x0 * 0.357360544129791) + cos(x1)) * tanh(sin(x0)))), (((cos(x1) * 0.49602695783536765) + (sin(x2) * (-0.06529033972588234 * x0))) + (tanh(sin(x2)) * sech(sin(x3)))), ((((x0 * 0.04803598364472994) * (-4.805566982567659 + x2)) * (sin(x1) * (2.4539144128865646 + x0))) + (((3.828725341726971 + x0) + (0.10458977645216275 * x2)) + (tanh(x3) * (x0 * -0.2078906640672101))))
+            Best expression (original format) = x0 -0.06921957452364734 * -6.338752206254297e-05 x3 * + x3 tanh x2 0.20120186584647506 * + * x0 0.357360544129791 * x1 cos + x0 sin tanh * +, x1 cos 0.49602695783536765 * x2 sin -0.06529033972588234 x0 * * + x2 sin tanh x3 sin sech * +, x0 0.04803598364472994 * -4.805566982567659 x2 + * x1 sin 2.4539144128865646 x0 + * * 3.828725341726971 x0 + 0.10458977645216275 x2 * + x3 tanh x0 -0.2078906640672101 * * + +
+     createSobolMesh(8192, 4, {0.01, 0.0, 0.01, 0.01}, {10.0, 6.28319, 10, 10})), bad_ops = {"exp", "ln", "log", "^", "/", "arcsin", "asin", "acos", "arccos", "sqrt"}
+         Depth = 3, 3, 3, maxsizes = 30, 30, 30, threshold = 1, r_max = 100:
+            Best score = 2.09978249532719e-09, SNE = 476239801.086826
+            Squared-norm error for each equation: 3.27439439908117e-07 4.18121721301702e-07 476239800.254844 0.831980726460419
+            Best expression = (((-100.7500210851546 + x0) * sin(x1)) * ((x0 * -0.01544252985147929) + (x3 + x2))), (((x0 * -0.011580020094944845) * sin(x1)) + sin((x2 * x3))), (((x2 + x3) * sin(x1)) + ((-1.0932396212380341e-05 + x0) * sin(x0)))
+            Best expression (original format) = -100.7500210851546 x0 + x1 sin * x0 -0.01544252985147929 * x3 x2 + + *, x0 -0.011580020094944845 * x1 sin * x2 x3 * sin +, x2 x3 + x1 sin * -1.0932396212380341e-05 x0 + x0 sin * +
+        Depth = 4, 4, 4, maxsizes = 30, 30, 30, threshold = .1, r_max = 10:
+            Best score = 3.88346893144278e-05, SNE = 25749.1738176255
+            Squared-norm error for each equation: 1.37677798376443e-08 3.91237722897885e-09 25749.1511789158 0.0226386920279391
+            Best expression = ((((x2 * -7.458375703235337e-06) * cos(-1.3645163605430861)) * (sech(x3) + ~(x2))) + (((x0 + -1.9904102689551593) + cos(x1)) * tanh(sin(x0)))), (((cos(x1) * 0.40091289197903196) + ((-7.226725500038433 + x2) * tanh(-0.03457242700718186))) + (tanh(sin(x2)) * (sin(x0) * sin(x3)))), ((-0.12681693861549198 * ~(cos(x1))) + (((3.8305541788499595 + x0) + 1.6492857311275273) + (sech(x3) * (1.3120888920396633e-05 * x2))))
+            Best expression (original format) = x2 -7.458375703235337e-06 * -1.3645163605430861 cos * x3 sech x2 ~ + * x0 -1.9904102689551593 + x1 cos + x0 sin tanh * +, x1 cos 0.40091289197903196 * -7.226725500038433 x2 + -0.03457242700718186 tanh * + x2 sin tanh x0 sin x3 sin * * +, -0.12681693861549198 x1 cos ~ * 3.8305541788499595 x0 + 1.6492857311275273 + x3 sech 1.3120888920396633e-05 x2 * * + +
 
      */
     std::vector<std::vector<std::string>> SwiftHohenbergRBCs(Board& x, bool fit)
@@ -15995,15 +16001,19 @@ namespace TwoDAdvectionDiffusionProblems
     double f_const_tol = 1.0;
     /*
      threshold = 1, depth = 4, maxsize = 20:
-        Best score = 0.000132928612312711, SNE = 7521.83487055088
-        Squared-norm error for each equation: 7521.83487055088
-        Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13542566779556442 * (~(x3) + (x1 + 7.994536))))
-        Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
+        Best score = 0.000133551718924658, SNE = 7486.73589776214
+        Squared-norm error for each equation: 7486.73589776214
+        Best expression = ((((x3 + x0) + (x3 + x3)) * sech(x2)) + (-0.13233945237994738 * ((x3 * -0.9919359849459024) + (x1 + 7.553308872674425))))
+        Best expression (original format) = x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
      */
     std::vector<std::vector<std::string>> TwoDAdvectionDiffusion_1(Board& x, bool fit)
     {
         //Specifiy the initial condition
         //Build the ansatz that satisfies the initial and boundary conditions exactly.
+        if (fit)
+        {
+            x.recompute_diff_eq_each_fit_iter = true;
+        }
         assert(x.expression_type == "postfix");
         constexpr const char* PI = "3.141592653589793";
         std::vector<std::string> ansatz = {"12.5", "-2", PI, PI, "*", "/", "1", PI, "x0", "*", "cos", "+", "*", "2", PI, PI, "*", "/", "1", PI, "x1", "*", "cos", "-", "*", "-", "exp", "*", "x2"};
@@ -20153,7 +20163,7 @@ int main(int argc, char *argv[])
 
     }
     
-    ProblemOption choice = ProblemOption::SwiftHohenbergRBCs;
+    ProblemOption choice = ProblemOption::AdvectionDiffusion;
     switch (choice)
     {
         case ProblemOption::BrightSolitonControlPDE:

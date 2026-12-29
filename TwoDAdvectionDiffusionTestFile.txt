@@ -1,20 +1,20 @@
 SimulatedAnnealing
-x3 x0 + x3 x3 + + x2 sech * -0.13542566779556442 x3 ~ x1 7.994536 + + * +
-4_sub_tree
+x3 x0 + x3 x3 + + x2 sech * -0.13233945237994738 x3 -0.9919359849459024 * x1 7.553308872674425 + + * +
+2_sub_tree
 total
 1
 1000
 4
 dag
-1
 0
+1
 5
-RandomJitter
-10000000000
+LevenbergMarquardt
+1000000000
 exp - ln log / ^ arcsin asin acos arccos
 1
 100
-7.994536
+
 .001
 1
 1000
