@@ -267,9 +267,9 @@ elif sh_mu_nu_rbcs:
         return simplify(expr.xreplace(replacements))
     #\[f=b+a\xi^2+\frac{b_{\theta\theta}-a}{3}\xi^3+\xi^4g, \xi = \dfrac{r}{R} - 1\]
     xi = r/r_max - 1
-    a = -7.82810217251955e-5*mu*nu*r_max - 0.999998673694442*mu*cos(theta) + 0.00173853926358535*mu + 31.2072184044335
-    b = mu + nu - 1.15718557739997*r_max + (mu + 1.61459812244476e-7)*cos(theta) + 0.99999999785566*(mu + r_max)*sech(mu)
-    g = r*(mu + nu)*sin(r) - 7.37509985661004*r + 23.880899394466*sech(r) - 65.7127651504265
+    a = -7.82810217251955e-5*mu*nu*r_max - 0.999998673694442*mu*cos(theta) + 0.000152853704331699*nu*(mu - 0.214477245322794) + cos(theta) + 29.5264162974114
+    b = 0.0105075502175322*nu*(mu + 24.190776091125) - r_max + (mu - 1.00000313034582)*cos(theta) + sin(mu*nu) + 9.00266410847646
+    g = r*(mu + nu)*sin(r) + (r - 12.9873988929964)*(r + 4.8381842691125) + 20.3276894668196*sech(r)
     b_theta_theta = diff(b, theta, 2)
     f = b + a*xi*xi + ((b_theta_theta - a)/3)*xi*xi*xi + xi*xi*xi*xi*g
     print(f)
@@ -506,39 +506,40 @@ best result for mu_equals_nu == False, threshold = 0.1
 best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
 ==========================================================================
     0.01 <= r <= 10, N = 5^2 = 25:
-        a = -0.000782810217251955*mu*nu - 0.999998673694442*mu*cos(theta) + 0.00173853926358535*mu + 31.2072184044335
-        b = mu + nu + (0.99999999785566*mu + 9.9999999785566)*sech(mu) + (mu + 1.61459812244476e-7)*cos(theta) - 11.5718557739997
-        g = r*(mu + nu)*sin(r) - 7.37509985661004*r + 23.880899394466*sech(r) - 65.7127651504265
-        f = \mu \cdot \cos{\left(\theta \right)} + \mu + \nu + \left(1.0 \cdot \mu + 10.0\right) \cdot \operatorname{sech}{\left(\mu \right)} + \left(\frac{r}{10} - 1\right)^{4} \cdot \left(r \cdot \left(\mu + \nu\right) \cdot \sin{\left(r \right)} - 7.3751 \cdot r + 23.8809 \cdot \operatorname{sech}{\left(r \right)} - 65.71277\right) + \left(\frac{r}{10} - 1\right)^{3} \cdot \left(0.00026 \cdot \mu \cdot \nu - 3.33333333329966 \cdot 10^{-6} \cdot \mu \cdot \cos{\left(\theta \right)} - 0.00058 \cdot \mu - 10.40241\right) + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(- 0.00078 \cdot \mu \cdot \nu - 1.0 \cdot \mu \cdot \cos{\left(\theta \right)} + 0.00174 \cdot \mu + 31.20722\right) - 11.57186
-        f = mu + nu + (0.99999999785566*mu + 9.9999999785566)*sech(mu) + (mu + 1.61459812244476e-7)*cos(theta) + (r/10 - 1)**4*(r*(mu + nu)*sin(r) - 7.37509985661004*r + 23.880899394466*sech(r) - 65.7127651504265) + (r/10 - 1)**3*(0.000260936739083985*mu*nu + 0.333332891231481*mu*cos(theta) - 0.000579513087861783*mu - (mu + 1.61459812244476e-7)*cos(theta)/3 - 10.4024061348112) + (r/10 - 1)**2*(-0.000782810217251955*mu*nu - 0.999998673694442*mu*cos(theta) + 0.00173853926358535*mu + 31.2072184044335) - 11.5718557739997
-        SH DAG nodes = 310
-        f DAG nodes = 57
-        mse = 29475.626025604266; Added mu=0.01, nu=0.01
-        mse = 9000.543090807158; Added mu=0.01, nu=2.51
-        mse = 8637.365489377973; Added mu=0.01, nu=5
-        mse = 13381.524885647608; Added mu=0.01, nu=7.5
-        mse = 26794.32147202098; Added mu=0.01, nu=10
-        mse = 369705.7459986064; Added mu=2.51, nu=0.01
-        mse = 59329.04700235384; Added mu=2.51, nu=2.51
-        mse = 9506.134821960391; Added mu=2.51, nu=5
-        mse = 3402.0524539548223; Added mu=2.51, nu=7.5
-        mse = 11713.974165892614; Added mu=2.51, nu=10
-        mse = 260556.40697200308; Added mu=5, nu=0.01
-        mse = 72023.53271009585; Added mu=5, nu=2.51
-        mse = 19368.414754249265; Added mu=5, nu=5
-        mse = 9560.494709872533; Added mu=5, nu=7.5
-        mse = 25490.030121221844; Added mu=5, nu=10
-        mse = 178171.8757439954; Added mu=7.5, nu=0.01
-        mse = 61970.36072866202; Added mu=7.5, nu=2.51
-        mse = 25560.54711895615; Added mu=7.5, nu=5
-        mse = 54008.42102461625; Added mu=7.5, nu=7.5
-        mse = 206471.81376807223; Added mu=7.5, nu=10
-        mse = 217201.42319369342; Added mu=10, nu=0.01
-        mse = 164695.3271319171; Added mu=10, nu=2.51
-        mse = 306432.56707083556; Added mu=10, nu=5
-        mse = 818309.1711895501; Added mu=10, nu=7.5
-        mse = 2210117.1253842744; Added mu=10, nu=10
-        Average mse = 206835.35388112962
+        a = -0.000782810217251955*mu*nu - 0.999998673694442*mu*cos(theta) + 0.000152853704331699*nu*(mu - 0.214477245322794) + cos(theta) + 29.5264162974114
+        b = 0.0105075502175322*nu*(mu + 24.190776091125) + (mu - 1.00000313034582)*cos(theta) + sin(mu*nu) - 0.997335891523541
+        g = r*(mu + nu)*sin(r) + (r - 12.9873988929964)*(r + 4.8381842691125) + 20.3276894668196*sech(r)
+        f = 0.01051 \cdot \nu \cdot \left(\mu + 24.19078\right) + \left(\mu - 1.0\right) \cdot \cos{\left(\theta \right)} + \left(\frac{r}{10} - 1\right)^{4} \cdot \left(r \cdot \left(\mu + \nu\right) \cdot \sin{\left(r \right)} + \left(r - 12.9874\right) \cdot \left(r + 4.83818\right) + 20.32769 \cdot \operatorname{sech}{\left(r \right)}\right) + \left(\frac{r}{10} - 1\right)^{3} \cdot \left(0.00026 \cdot \mu \cdot \nu + 0.33333 \cdot \mu \cdot \cos{\left(\theta \right)} - 5.0 \cdot 10^{-5} \cdot \nu \cdot \left(\mu - 0.21448\right) - \frac{\left(\mu - 1.0\right) \cdot \cos{\left(\theta \right)}}{3} - \frac{\cos{\left(\theta \right)}}{3} - 9.84214\right) + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(- 0.00078 \cdot \mu \cdot \nu - 1.0 \cdot \mu \cdot \cos{\left(\theta \right)} + 0.00015 \cdot \nu \cdot \left(\mu - 0.21448\right) + \cos{\left(\theta \right)} + 29.52642\right) + \sin{\left(\mu \cdot \nu \right)} - 0.99734
+        f = 0.0105075502175322*nu*(mu + 24.190776091125) + (mu - 1.00000313034582)*cos(theta) + (r/10 - 1)**4*(r*(mu + nu)*sin(r) + (r - 12.9873988929964)*(r + 4.8381842691125) + 20.3276894668196*sech(r)) + (r/10 - 1)**3*(0.000260936739083985*mu*nu + 0.333332891231481*mu*cos(theta) - 5.0951234777233e-5*nu*(mu - 0.214477245322794) - (mu - 1.00000313034582)*cos(theta)/3 - cos(theta)/3 - 9.8421387658038) + (r/10 - 1)**2*(-0.000782810217251955*mu*nu - 0.999998673694442*mu*cos(theta) + 0.000152853704331699*nu*(mu - 0.214477245322794) + cos(theta) + 29.5264162974114) + sin(mu*nu) - 0.997335891523541
+        SH DAG nodes = 298
+        f DAG nodes = 62
+        mse = 24286.58768728524; Added mu=0.01, nu=0.01
+        mse = 10891.464068110366; Added mu=0.01, nu=2.51
+        mse = 9587.262596966053; Added mu=0.01, nu=5
+        mse = 14118.967158547752; Added mu=0.01, nu=7.5
+        mse = 24334.809528089296; Added mu=0.01, nu=10
+        mse = 9823.706237564695; Added mu=2.51, nu=0.01
+        mse = 4462.970022890657; Added mu=2.51, nu=2.51
+        mse = 2215.178749023327; Added mu=2.51, nu=5
+        mse = 2343.481029630675; Added mu=2.51, nu=7.5
+        mse = 8093.492755246787; Added mu=2.51, nu=10
+        mse = 10294.874879169967; Added mu=5, nu=0.01
+        mse = 2824.1393022537763; Added mu=5, nu=2.51
+        mse = 904.118645601594; Added mu=5, nu=5
+        mse = 6110.563799943261; Added mu=5, nu=7.5
+        mse = 23055.102025895834; Added mu=5, nu=10
+        mse = 24014.822039991286; Added mu=7.5, nu=0.01
+        mse = 10697.14158223926; Added mu=7.5, nu=2.51
+        mse = 12075.600059923694; Added mu=7.5, nu=5
+        mse = 31443.61212280202; Added mu=7.5, nu=7.5
+        mse = 75554.04896047378; Added mu=7.5, nu=10
+        mse = 83119.46383000721; Added mu=10, nu=0.01
+        mse = 64757.73052603061; Added mu=10, nu=2.51
+        mse = 76807.6548654938; Added mu=10, nu=5
+        mse = 126586.04746739028; Added mu=10, nu=7.5
+        mse = 226906.39241992394; Added mu=10, nu=10
+        Saved SwiftHohenbergPlots/SwiftHohenberg2D_mu_nu_sweep_5x5.pdf
+        Average mse = 35412.36929441981
         
     0.01 <= r <= 100, N = 5^2 = 25:
         f = \left(\frac{r}{100} - 1\right)^{4} \cdot \left(\left(\mu + \nu\right) \cdot \sin{\left(\theta \right)} + \left(r - 1.0 \cdot 10^{-5}\right) \cdot \sin{\left(r \right)}\right) + \left(\frac{r}{100} - 1\right)^{3} \cdot \left(- \frac{\left(- 0.75002 \cdot \mu - 0.75002 \cdot \nu + 1.15823\right) \cdot \sin{\left(\theta \right)}}{3} + 0.386 \cdot \sin{\left(\theta \right)}\right) + \left(\frac{r}{100} - 1\right)^{2} \cdot \left(- 0.75002 \cdot \mu - 0.75002 \cdot \nu + 1.15823\right) \cdot \sin{\left(\theta \right)} - 1.158 \cdot \sin{\left(\theta \right)} + \sin{\left(\mu \cdot \nu \right)}
