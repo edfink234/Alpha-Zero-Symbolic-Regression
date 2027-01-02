@@ -225,7 +225,7 @@ HIGH_RESIDUAL_FILE = "highest_residual_points_case_1.csv"
 high_residual_candidates = []
 PlotType = "2D"
 N = 1000
-r_max = 10
+r_max = 100
 r_edges = np.linspace(0.01, r_max, N)
 theta_edges = np.linspace(0, 2*np.pi, N, endpoint=False)
 
@@ -267,9 +267,9 @@ elif sh_mu_nu_rbcs:
         return simplify(expr.xreplace(replacements))
     #\[f=b+a\xi^2+\frac{b_{\theta\theta}-a}{3}\xi^3+\xi^4g, \xi = \dfrac{r}{R} - 1\]
     xi = r/r_max - 1
-    a = -7.82810217251955e-5*mu*nu*r_max - 0.999998673694442*mu*cos(theta) + 0.000152853704331699*nu*(mu - 0.214477245322794) + cos(theta) + 29.5264162974114
-    b = 0.0105075502175322*nu*(mu + 24.190776091125) - r_max + (mu - 1.00000313034582)*cos(theta) + sin(mu*nu) + 9.00266410847646
-    g = r*(mu + nu)*sin(r) + (r - 12.9873988929964)*(r + 4.8381842691125) + 20.3276894668196*sech(r)
+    a = (-0.0150632884182945*r_max + tanh(nu))*cos(mu*nu) - 0.749985283044871*(mu + nu - 0.0154350131057458*r_max)*cos(theta)
+    b = 0.34692420268579*nu - 0.0115778456845904*r_max*cos(theta) + cos(mu*nu) + 0.261692218003329*tanh(mu) - 2.12672291809509
+    g = (mu + nu)*cos(theta) + (0.253989202499038*r + 0.129315766323073)*tanh(nu + r) + (r - 0.248871306033366)*sin(r)
     b_theta_theta = diff(b, theta, 2)
     f = b + a*xi*xi + ((b_theta_theta - a)/3)*xi*xi*xi + xi*xi*xi*xi*g
     print(f)
@@ -576,39 +576,39 @@ best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = 1
 best result for mu_equals_nu == False, sh_mu_nu_rbcs = True, threshold = .1
 ==========================================================================
     0.01 <= r <= 10, N = 5^2 = 25:
-        a = -0.000128927669048308*sin(mu + nu)*tanh(nu) - 0.312932654275812*cos(theta) - 4.05607338233926
-        b = sin(10)*sin(mu)*sin(nu)*cos(mu) + 0.275547342488873*cos(theta) + 0.401690902410665*sech(mu)
-        g = 0.0145559141297275*mu*r**2 + r + 0.0498472010374113*cos(theta) + 5.54208818421599
-        f = \left(\frac{r}{10} - 1\right)^{4} \cdot \left(0.01456 \cdot \mu \cdot r^{2} + r + 0.04985 \cdot \cos{\left(\theta \right)} + 5.54209\right) + \left(\frac{r}{10} - 1\right)^{3} \cdot \left(4.0 \cdot 10^{-5} \cdot \sin{\left(\mu + \nu \right)} \cdot \tanh{\left(\nu \right)} + 0.01246 \cdot \cos{\left(\theta \right)} + 1.35202\right) + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(- 0.00013 \cdot \sin{\left(\mu + \nu \right)} \cdot \tanh{\left(\nu \right)} - 0.31293 \cdot \cos{\left(\theta \right)} - 4.05607\right) + \sin{\left(10 \right)} \cdot \sin{\left(\mu \right)} \cdot \sin{\left(\nu \right)} \cdot \cos{\left(\mu \right)} + 0.27555 \cdot \cos{\left(\theta \right)} + 0.40169 \cdot \operatorname{sech}{\left(\mu \right)}
-        f = (r/10 - 1)**4*(0.0145559141297275*mu*r**2 + r + 0.0498472010374113*cos(theta) + 5.54208818421599) + (r/10 - 1)**3*(4.29758896827693e-5*sin(mu + nu)*tanh(nu) + 0.0124617705956463*cos(theta) + 1.35202446077975) + (r/10 - 1)**2*(-0.000128927669048308*sin(mu + nu)*tanh(nu) - 0.312932654275812*cos(theta) - 4.05607338233926) + sin(10)*sin(mu)*sin(nu)*cos(mu) + 0.275547342488873*cos(theta) + 0.401690902410665*sech(mu)
-        SH DAG nodes = 250
-        f DAG nodes = 52
-        mse = 1.2780351279158153; Added mu=0.01, nu=0.01
-        mse = 2.645794838878581; Added mu=0.01, nu=2.51
-        mse = 0.950896914310445; Added mu=0.01, nu=5
-        mse = 4.37105087237571; Added mu=0.01, nu=7.5
-        mse = 1.6369749278040695; Added mu=0.01, nu=10
-        mse = 0.62488242102265; Added mu=2.51, nu=0.01
-        mse = 1.3637435509433469; Added mu=2.51, nu=2.51
-        mse = 3.3485772968255088; Added mu=2.51, nu=5
-        mse = 1.6089660125005634; Added mu=2.51, nu=7.5
-        mse = 2.819038344036515; Added mu=2.51, nu=10
-        mse = 1.5349589349269028; Added mu=5, nu=0.01
-        mse = 1.9362494327654516; Added mu=5, nu=2.51
-        mse = 1.1982412590203184; Added mu=5, nu=5
-        mse = 1.1936194073785362; Added mu=5, nu=7.5
-        mse = 1.0398189421134432; Added mu=5, nu=10
-        mse = 3.40799925789632; Added mu=7.5, nu=0.01
-        mse = 4.663322572226774; Added mu=7.5, nu=2.51
-        mse = 3.1428074113361815; Added mu=7.5, nu=5
-        mse = 1.2880431752202324; Added mu=7.5, nu=7.5
-        mse = 5.273883019746578; Added mu=7.5, nu=10
-        mse = 5.9527356481296065; Added mu=10, nu=0.01
-        mse = 7.731945959913768; Added mu=10, nu=2.51
-        mse = 7.203527376434589; Added mu=10, nu=5
-        mse = 8.723785689821012; Added mu=10, nu=7.5
-        mse = 4.687190336648648; Added mu=10, nu=10
-        Average mse = 3.1850435492076623
+        a = -0.31293280241182*cos(theta) + 0.000178188499156127*cos(10)*sech(mu + nu) - 4.05590065983005
+        b = sin(mu)*sin(nu)*cos(mu)*cos(nu) + 0.275547398372633*cos(theta) + 0.367051321661533*sech(mu)
+        g = 0.0145415017660105*mu*r**2 - 3.04790949419693e-5*mu + r + 0.0498472717901062*cos(theta) + 5.54211105128431
+        f = \left(\frac{r}{10} - 1\right)^{4} \cdot \left(0.01454 \cdot \mu \cdot r^{2} - 3.0 \cdot 10^{-5} \cdot \mu + r + 0.04985 \cdot \cos{\left(\theta \right)} + 5.54211\right) + \left(\frac{r}{10} - 1\right)^{3} \cdot \left(0.01246 \cdot \cos{\left(\theta \right)} - 6.0 \cdot 10^{-5} \cdot \cos{\left(10 \right)} \cdot \operatorname{sech}{\left(\mu + \nu \right)} + 1.35197\right) + \left(\frac{r}{10} - 1\right)^{2} \cdot \left(- 0.31293 \cdot \cos{\left(\theta \right)} + 0.00018 \cdot \cos{\left(10 \right)} \cdot \operatorname{sech}{\left(\mu + \nu \right)} - 4.0559\right) + \sin{\left(\mu \right)} \cdot \sin{\left(\nu \right)} \cdot \cos{\left(\mu \right)} \cdot \cos{\left(\nu \right)} + 0.27555 \cdot \cos{\left(\theta \right)} + 0.36705 \cdot \operatorname{sech}{\left(\mu \right)}
+        f = (r/10 - 1)**4*(0.0145415017660105*mu*r**2 - 3.04790949419693e-5*mu + r + 0.0498472717901062*cos(theta) + 5.54211105128431) + (r/10 - 1)**3*(0.0124618013463957*cos(theta) - 5.93961663853757e-5*cos(10)*sech(mu + nu) + 1.35196688661002) + (r/10 - 1)**2*(-0.31293280241182*cos(theta) + 0.000178188499156127*cos(10)*sech(mu + nu) - 4.05590065983005) + sin(mu)*sin(nu)*cos(mu)*cos(nu) + 0.275547398372633*cos(theta) + 0.367051321661533*sech(mu)
+        SH DAG nodes = 254
+        f DAG nodes = 54
+        mse = 0.56346231888453; Added mu=0.01, nu=0.01
+        mse = 1.4029884824880203; Added mu=0.01, nu=2.51
+        mse = 2.005302664461195; Added mu=0.01, nu=5
+        mse = 2.380825810582263; Added mu=0.01, nu=7.5
+        mse = 2.9054498447660806; Added mu=0.01, nu=10
+        mse = 0.5659932426916072; Added mu=2.51, nu=0.01
+        mse = 0.95024790558181; Added mu=2.51, nu=2.51
+        mse = 0.9170887176451558; Added mu=2.51, nu=5
+        mse = 1.938250759163449; Added mu=2.51, nu=7.5
+        mse = 5.256898769259441; Added mu=2.51, nu=10
+        mse = 1.3540923485318046; Added mu=5, nu=0.01
+        mse = 0.8914533875550928; Added mu=5, nu=2.51
+        mse = 0.6537480738998968; Added mu=5, nu=5
+        mse = 0.23937665998953203; Added mu=5, nu=7.5
+        mse = 0.6437814788495013; Added mu=5, nu=10
+        mse = 2.965206557243323; Added mu=7.5, nu=0.01
+        mse = 3.6009661364315115; Added mu=7.5, nu=2.51
+        mse = 1.9366171095272526; Added mu=7.5, nu=5
+        mse = 1.913173060598734; Added mu=7.5, nu=7.5
+        mse = 2.5520992152333664; Added mu=7.5, nu=10
+        mse = 5.385946356410593; Added mu=10, nu=0.01
+        mse = 9.287883650259062; Added mu=10, nu=2.51
+        mse = 5.281610239441325; Added mu=10, nu=5
+        mse = 5.287474485690569; Added mu=10, nu=7.5
+        mse = 7.916917099013035; Added mu=10, nu=10
+        Average mse = 2.7518741749679263
 '''
 formula_label = latex(f_float_rounded:=round_floats(f, 5), mul_symbol='dot')
 def sh_residual(g):
